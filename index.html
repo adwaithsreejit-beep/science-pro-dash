@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Smart Plant Watering Dashboard</title>
+  <link rel="icon" type="image/png" href="./Index_icon.png?v=2">
+  <style>
+    :root {
+      color-scheme: dark;
+      --primary: #42d392;
+      --primary-strong: #22c55e;
+      --primary-hover: #54dfa2;
+      --danger: #fb7185;
+      --accent: #38bdf8;
+      --bg: #09110d;
+      --shell: #0d1711;
+      --card: rgba(20, 32, 25, 0.92);
+      --card-hover: rgba(24, 39, 30, 0.96);
+      --border: rgba(148, 163, 184, 0.12);
+      --border-strong: rgba(148, 163, 184, 0.18);
+      --text: #edf7f1;
+      --muted: #91a59a;
+      --soft-green: rgba(66, 211, 146, 0.12);
+      --soft-blue: rgba(56, 189, 248, 0.12);
+      --canvas-bg: #111b15;
+    }
+    * { box-sizing: border-box; }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(66, 211, 146, 0); }
+      50% { opacity: 0.72; box-shadow: 0 0 0 5px rgba(66, 211, 146, 0.08); }
+    }
+    body {
+      font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at 15% 0%, rgba(34, 197, 94, 0.09), transparent 28rem),
+        radial-gradient(circle at 100% 100%, rgba(56, 189, 248, 0.055), transparent 24rem),
+        var(--bg);
+      color: var(--text);
+      margin: 0;
+      min-height: 100vh;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .container {
+      width: 100%;
+      max-width: 980px;
+    }
+    .topbar {
+      position: relative;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .topbar::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 82px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--border-strong), transparent);
+      pointer-events: none;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-mark {
+      width: 44px;
+      height: 44px;
+      border: 1px solid rgba(66, 211, 146, 0.22);
+      border-radius: 13px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(145deg, rgba(66, 211, 146, 0.16), rgba(66, 211, 146, 0.04));
+      color: var(--primary);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.04);
+    }
+    .brand-mark svg { width: 23px; height: 23px; }
+    .title-group h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 750;
+      letter-spacing: -0.025em;
+    }
+    .title-group p {
+      margin: 4px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    button {
+      background: var(--primary-strong);
+      color: #05130b;
+      border: 1px solid rgba(66, 211, 146, 0.35);
+      min-height: 38px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 750;
+      cursor: pointer;
+      transition: 160ms ease;
+    }
+    button:hover { background: var(--primary-hover); transform: translateY(-1px); }
+    button:active { transform: translateY(0); }
+    .sim-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      min-height: 38px;
+      padding: 7px 11px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 650;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .sim-pill input {
+      accent-color: var(--primary);
+      width: 14px;
+      height: 14px;
+    }
+    .live-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--primary);
+      animation: pulse 2.4s ease-in-out infinite;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 12px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.018);
+      backdrop-filter: blur(12px);
+    }
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      background: linear-gradient(135deg, rgba(255,255,255,0.025), transparent 35%);
+    }
+    .metric-card, .visual-card, .log-card { position: relative; overflow: hidden; }
+    .metric-card { border-top-color: rgba(66, 211, 146, 0.16); }
+    .metric-card:nth-child(2) { border-top-color: rgba(56, 189, 248, 0.16); }
+    .metric-card:nth-child(3) { border-top-color: rgba(251, 191, 36, 0.14); }
+    .metric-card { grid-column: span 4; min-height: 144px; }
+    .visual-card { grid-column: span 12; padding: 14px 18px 18px; }
+    .log-card { grid-column: span 12; }
+    .chart-card {
+      grid-column: span 12;
+      border-color: rgba(66, 211, 146, 0.2);
+      box-shadow: 0 16px 42px rgba(0, 0, 0, 0.22), 0 0 32px rgba(66, 211, 146, 0.045);
+    }
+    .chart-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .small-button {
+      min-height: 30px;
+      padding: 5px 9px;
+      border-radius: 8px;
+      background: rgba(66, 211, 146, 0.08);
+      color: var(--primary);
+      border: 1px solid rgba(66, 211, 146, 0.14);
+      font-size: 10px;
+    }
+    .small-button:hover { background: rgba(66, 211, 146, 0.14); }
+    .chart-reading {
+      color: #b7ffe0;
+      font-size: 15px;
+      font-weight: 750;
+      letter-spacing: -0.03em;
+      padding: 5px 9px;
+      border-radius: 8px;
+      background: rgba(66, 211, 146, 0.1);
+      border: 1px solid rgba(66, 211, 146, 0.18);
+      font-variant-numeric: tabular-nums;
+    }
+    .chart-reading-dry { color: #fda4af; background: rgba(251, 113, 133, 0.1); border-color: rgba(251, 113, 133, 0.22); }
+    .chart-reading-watering { color: #7dd3fc; background: rgba(56, 189, 248, 0.1); border-color: rgba(56, 189, 248, 0.22); }
+    .chart-reading-good { color: #b7ffe0; background: rgba(66, 211, 146, 0.1); border-color: rgba(66, 211, 146, 0.22); }
+    .chart-legend {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin: -3px 0 11px 2px;
+      color: var(--muted);
+      font-size: 10px;
+    }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+    .legend-swatch { width: 7px; height: 7px; border-radius: 50%; }
+    #moistureChart {
+      height: 230px;
+      background:
+        radial-gradient(ellipse at 75% 15%, rgba(66, 211, 146, 0.09), transparent 48%),
+        linear-gradient(rgba(148, 163, 184, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.035) 1px, transparent 1px),
+        var(--canvas-bg);
+      background-size: auto, 24px 24px, 24px 24px, auto;
+    }
+    @media (max-width: 720px) { #moistureChart { height: 205px; } }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .header-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .header-icon {
+      width: 28px;
+      height: 28px;
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      background: var(--soft-green);
+      color: var(--primary);
+    }
+    .metric-card:nth-child(2) .header-icon {
+      background: var(--soft-blue);
+      color: var(--accent);
+    }
+    .header-icon svg { width: 14px; height: 14px; }
+    .label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--muted);
+    }
+    .badge {
+      font-size: 10px;
+      font-weight: 750;
+      padding: 5px 8px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+    }
+    .badge-dry { background: rgba(251, 113, 133, 0.12); color: #fda4af; border-color: rgba(251, 113, 133, 0.16); }
+    .badge-ok { background: var(--soft-green); color: var(--primary); border-color: rgba(66, 211, 146, 0.12); }
+    .badge-volt { background: var(--soft-blue); color: #7dd3fc; border-color: rgba(56, 189, 248, 0.12); }
+    .badge-warn { background: rgba(251, 191, 36, 0.11); color: #fcd34d; border-color: rgba(251, 191, 36, 0.18); }
+    .metric {
+      font-size: 42px;
+      font-weight: 760;
+      letter-spacing: -0.045em;
+      line-height: 1.1;
+    }
+    .metric-meta {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 9px;
+      font-size: 10px;
+      color: var(--muted);
+    }
+    .bar-track {
+      width: 100%;
+      height: 5px;
+      background: rgba(148, 163, 184, 0.1);
+      border-radius: 999px;
+      margin-top: 18px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      width: 28%;
+      background: var(--danger);
+      border-radius: 999px;
+      transition: width 400ms ease, background 400ms ease;
+      box-shadow: 0 0 12px currentColor;
+    }
+    canvas {
+      width: 100%;
+      height: 280px;
+      display: block;
+      border-radius: 12px;
+      background:
+        linear-gradient(rgba(148, 163, 184, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.025) 1px, transparent 1px),
+        var(--canvas-bg);
+      background-size: 24px 24px, 24px 24px, auto;
+      border: 1px solid var(--border);
+    }
+    .log {
+      background: rgba(5, 11, 7, 0.38);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      color: var(--muted);
+      height: 56px;
+      overflow-y: auto;
+      line-height: 1.7;
+    }
+    @media (max-width: 720px) {
+      body { padding: 14px; }
+      .topbar { align-items: flex-start; }
+      .actions { width: 100%; }
+      .metric-card { grid-column: span 6; }
+      .metric { font-size: 36px; }
+      canvas { height: 220px; }
+    }
+    @media (max-width: 480px) {
+      .brand-mark { display: none; }
+      .metric-card { grid-column: span 12; min-height: 128px; }
+      #connectBtn { flex: 1; }
+      .topbar { margin-bottom: 12px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M12 21V10"/><path d="M12 14c-4.5 0-7-2.7-7-7 4.5 0 7 2.7 7 7Z"/><path d="M12 11c4.5 0 7-2.7 7-7-4.5 0-7 2.7-7 7Z"/>
+          </svg>
+        </div>
+        <div class="title-group">
+          <h1>Plant Control</h1>
+          <p>Automated irrigation monitoring</p>
+        </div>
+      </div>
+      <div class="actions">
+        <label class="sim-pill">
+          <input type="checkbox" id="simToggle" checked>
+          Demo Mode
+        </label>
+        <button id="connectBtn">Connect Arduino</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card metric-card">
+        <div class="card-header">
+          <span class="header-label">
+            <span class="header-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22V10"/><path d="M12 15c-4.7 0-7-3-7-7 4.7 0 7 3 7 7Z"/><path d="M12 12c4.7 0 7-3 7-7-4.7 0-7 3-7 7Z"/></svg>
+            </span>
+            <span class="label">Soil Moisture</span>
+          </span>
+          <span id="moistureBadge" class="badge badge-dry">Dry Soil</span>
+        </div>
+        <div id="moistureVal" class="metric">28.00%</div>
+        <div class="bar-track">
+          <div id="moistureBar" class="bar-fill"></div>
+        </div>
+        <div class="metric-meta"><span>0% Dry</span><span>100% Saturated</span></div>
+      </div>
+
+      <div class="card metric-card">
+        <div class="card-header">
+          <span class="header-label">
+            <span class="header-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m13 2-9 12h8l-1 8 9-12h-8l1-8Z"/></svg>
+            </span>
+            <span class="label">Pump Supply</span>
+          </span>
+          <span class="badge badge-volt">5V Rail</span>
+        </div>
+        <div id="voltageVal" class="metric">5.00V</div>
+        <div class="bar-track">
+          <div id="voltageBar" class="bar-fill" style="width: 100%; background: var(--accent);"></div>
+        </div>
+        <div class="metric-meta"><span>Low voltage</span><span>Nominal 5V</span></div>
+      </div>
+
+      <div class="card metric-card">
+        <div class="card-header">
+          <span class="header-label">
+            <span class="header-icon" aria-hidden="true" style="background:rgba(251,191,36,.10);color:#fbbf24">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            </span>
+            <span class="label">System Status</span>
+          </span>
+          <span id="pumpBadge" class="badge badge-ok">Standby</span>
+        </div>
+        <div class="metric" id="statusText" style="font-size:32px">Ready</div>
+        <div class="bar-track" style="margin-top:22px">
+          <div class="bar-fill" id="statusBar" style="width:100%; background:var(--primary)"></div>
+        </div>
+        <div class="metric-meta"><span id="connectionMeta">Demo source</span><span id="clockText">--:--:--</span></div>
+      </div>
+
+      <div class="card visual-card">
+        <div class="card-header">
+          <span class="label">Plant Condition &amp; Nozzle Output</span>
+          <span class="badge badge-ok" id="liveBadge"><span class="live-dot" style="display:inline-block;margin-right:6px;vertical-align:middle"></span><span id="liveText">Live Demo</span></span>
+        </div>
+        <canvas id="canvas" width="740" height="240"></canvas>
+      </div>
+
+      <div class="card chart-card">
+        <div class="card-header">
+          <span class="header-label">
+            <span class="header-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3v18h18"/><path d="m7 16 4-4 3 2 5-7"/></svg>
+            </span>
+            <span class="label">Moisture Data Log</span>
+          </span>
+          <div class="chart-actions">
+            <span class="chart-reading" id="chartReading">28.00%</span>
+            <button class="small-button" id="clearLogBtn" type="button">Clear</button>
+            <button class="small-button" id="exportLogBtn" type="button">Export CSV</button>
+          </div>
+        </div>
+        <div class="chart-legend" aria-label="Graph state colors">
+          <span class="legend-item"><span class="legend-swatch" style="background:#fb7185"></span>Below limit (&lt;35%)</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:#38bdf8"></span>Watering (Relay Pin 7)</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:#42d392"></span>Good (&ge;35%)</span>
+        </div>
+        <canvas id="moistureChart" width="740" height="230"></canvas>
+      </div>
+
+      <div class="card log-card">
+        <div class="card-header">
+          <span class="label">System Log</span>
+        </div>
+        <div id="logBox" class="log">System ready. Running in Demo Mode.</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    const chartCanvas = document.getElementById('moistureChart');
+    const chartCtx = chartCanvas.getContext('2d');
+    const moistureHistory = [];
+
+    let moisture = 28;
+    let voltage = 5.00;
+    let pumpActive = false;
+    let cycleState = 0;
+    let isSimulating = true;
+    let isConnected = false;
+    let simTimer = 0;
+    let demoPhaseStart = 0;
+    let demoFirstCycle = true;
+    let lastDemoTick = Date.now();
+    let healthFactor = 0;
+    let droplets = [];
+
+    const simToggle = document.getElementById('simToggle');
+    simToggle.addEventListener('change', (e) => {
+      isSimulating = e.target.checked;
+      document.getElementById('connectionMeta').textContent = isSimulating ? "Demo source" : (isConnected ? "Bluetooth / Serial" : "Waiting for connection");
+      document.getElementById('liveText').textContent = isSimulating ? "Live Demo" : (isConnected ? "Live Arduino" : "Standby");
+      addLog(isSimulating ? "Demo Mode enabled." : "Switched to live Arduino Serial/Bluetooth input.");
+    });
+
+    function addLog(msg) {
+      const box = document.getElementById('logBox');
+      const t = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      box.innerHTML += `<br>[${t}] ${msg}`;
+      box.scrollTop = box.scrollHeight;
+    }
+
+    document.getElementById('connectBtn').addEventListener('click', async () => {
+      if (!("serial" in navigator)) {
+        alert("Web Serial is not supported in this browser. Please use Google Chrome or Microsoft Edge on your laptop.");
+        return;
+      }
+      try {
+        const port = await navigator.serial.requestPort();
+        await port.open({ baudRate: 9600 });
+        isConnected = true;
+        simToggle.checked = false;
+        isSimulating = false;
+        moistureHistory.length = 0; // Reset demo points when live device connects
+        document.getElementById('connectBtn').textContent = "Connected";
+        document.getElementById('connectBtn').style.background = "var(--primary)";
+        document.getElementById('connectionMeta').textContent = "Bluetooth / Serial";
+        document.getElementById('liveText').textContent = "Live Arduino";
+        addLog("Connected to Arduino (9600 baud). Receiving live sensor data...");
+        readSerial(port);
+      } catch (err) {
+        addLog("Connection canceled or failed: " + err.message);
+      }
+    });
+
+    async function readSerial(port) {
+      const decoder = new TextDecoderStream();
+      port.readable.pipeTo(decoder.writable);
+      const reader = decoder.readable.getReader();
+      let buffer = "";
+
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buffer += value;
+        let lines = buffer.split('\n');
+        buffer = lines.pop();
+        for (let line of lines) {
+          line = line.trim();
+          // Parses "M:28,V:4.85,P:1,C:1"; C is optional for older sketches.
+          if (line.startsWith("M:")) {
+            const fields = {};
+            line.split(',').forEach(part => {
+              const separator = part.indexOf(':');
+              if (separator > 0) fields[part.slice(0, separator).trim()] = part.slice(separator + 1).trim();
+            });
+            if (fields.M !== undefined && fields.V !== undefined && fields.P !== undefined) {
+              moisture = Math.min(100, Math.max(0, parseFloat(fields.M) || 0));
+              voltage = parseFloat(fields.V) || 0;
+              let active = parseInt(fields.P, 10) === 1;
+              cycleState = fields.C === undefined
+                ? (active ? null : 0)
+                : Math.min(4, Math.max(0, parseInt(fields.C, 10) || 0));
+              if (active !== pumpActive) {
+                pumpActive = active;
+                addLog(pumpActive ? "Pump relay ON." : "Pump relay OFF.");
+              }
+              updateUI();
+              recordMoisture(); // Plot immediately in sync with Arduino's 1-second updates
+            }
+          }
+        }
+      }
+    }
+
+    function updateUI() {
+      const isDry = moisture < 35;
+      document.getElementById('moistureVal').textContent = moisture.toFixed(2) + "%";
+      const mBar = document.getElementById('moistureBar');
+      mBar.style.width = moisture + "%";
+      mBar.style.background = isDry ? "var(--danger)" : "var(--primary)";
+
+      const mBadge = document.getElementById('moistureBadge');
+      mBadge.textContent = isDry ? "Dry Soil" : "Optimal";
+      mBadge.className = "badge " + (isDry ? "badge-dry" : "badge-ok");
+
+      document.getElementById('voltageVal').textContent = voltage.toFixed(2) + "V";
+      const vPct = Math.min(100, Math.max(0, (voltage / 5.0) * 100));
+      document.getElementById('voltageBar').style.width = vPct + "%";
+
+      const pBadge = document.getElementById('pumpBadge');
+      const statusText = document.getElementById('statusText');
+      const statusBar = document.getElementById('statusBar');
+      if (cycleState === 1) {
+        pBadge.textContent = "First Cycle";
+        pBadge.className = "badge badge-volt";
+        statusText.textContent = "First 10s cycle";
+        statusBar.style.width = "100%";
+        statusBar.style.background = "var(--accent)";
+      } else if (cycleState === 2) {
+        pBadge.textContent = "Pulse Burst";
+        pBadge.className = "badge badge-volt";
+        statusText.textContent = "Pulsed 7s burst";
+        statusBar.style.width = "72%";
+        statusBar.style.background = "var(--accent)";
+      } else if (cycleState === 3 || cycleState === 4) {
+        pBadge.textContent = "Soak Pause";
+        pBadge.className = "badge badge-warn";
+        statusText.textContent = "Wait / soak";
+        statusBar.style.width = "48%";
+        statusBar.style.background = "#fbbf24";
+      } else if (pumpActive) {
+        pBadge.textContent = "Pump Active";
+        pBadge.className = "badge badge-volt";
+        statusText.textContent = "Watering";
+        statusBar.style.width = "100%";
+        statusBar.style.background = "var(--accent)";
+      } else {
+        pBadge.textContent = "Standby";
+        pBadge.className = "badge badge-ok";
+        statusText.textContent = isDry ? "Needs water" : "Healthy";
+        statusBar.style.width = isDry ? "38%" : "100%";
+        statusBar.style.background = isDry ? "var(--danger)" : "var(--primary)";
+      }
+    }
+
+    function lerp(a, b, t) { return a + (b - a) * t; }
+
+    function recordMoisture() {
+      moistureHistory.push({
+        time: new Date(),
+        moisture: moisture,
+        voltage: voltage,
+        pumpActive: pumpActive,
+        cycleState: cycleState
+      });
+      if (moistureHistory.length > 60) moistureHistory.shift();
+      drawMoistureChart();
+    }
+
+    function moistureColor(point) {
+      if (point.pumpActive) return "#38bdf8";
+      if (point.moisture < 35) return "#fb7185";
+      return "#42d392";
+    }
+
+    function drawMoistureChart() {
+      const width = chartCanvas.width;
+      const height = chartCanvas.height;
+      chartCtx.clearRect(0, 0, width, height);
+
+      const left = 48;
+      const right = 18;
+      const top = 18;
+      const bottom = 30;
+      const chartWidth = width - left - right;
+      const chartHeight = height - top - bottom;
+
+      chartCtx.font = "10px Inter, sans-serif";
+      chartCtx.textAlign = "right";
+      chartCtx.textBaseline = "middle";
+      chartCtx.fillStyle = "#91a59a";
+
+      for (let i = 0; i <= 4; i++) {
+        const value = i * 25;
+        const y = top + chartHeight - (value / 100) * chartHeight;
+        chartCtx.strokeStyle = "rgba(148, 163, 184, 0.09)";
+        chartCtx.lineWidth = 1;
+        chartCtx.beginPath();
+        chartCtx.moveTo(left, y);
+        chartCtx.lineTo(width - right, y);
+        chartCtx.stroke();
+        chartCtx.fillText(value + "%", left - 10, y);
+      }
+
+      chartCtx.fillStyle = "rgba(251, 113, 133, 0.11)";
+      const dryY = top + chartHeight - (35 / 100) * chartHeight;
+      chartCtx.fillRect(left, dryY, chartWidth, top + chartHeight - dryY);
+      chartCtx.setLineDash([7, 5]);
+      chartCtx.strokeStyle = "rgba(251, 113, 133, 0.68)";
+      chartCtx.lineWidth = 1.5;
+      chartCtx.beginPath();
+      chartCtx.moveTo(left, dryY);
+      chartCtx.lineTo(width - right, dryY);
+      chartCtx.stroke();
+      chartCtx.setLineDash([]);
+      chartCtx.textAlign = "right";
+      chartCtx.fillStyle = "#fda4af";
+      chartCtx.fillText("DRY LIMIT 35%", width - right - 5, dryY - 8);
+
+      if (moistureHistory.length < 2) {
+        chartCtx.textAlign = "center";
+        chartCtx.fillStyle = "#91a59a";
+        chartCtx.fillText("Waiting for data...", left + chartWidth / 2, top + chartHeight / 2);
+        return;
+      }
+
+      const gradient = chartCtx.createLinearGradient(0, top, 0, top + chartHeight);
+      gradient.addColorStop(0, "rgba(148, 163, 184, 0.12)");
+      gradient.addColorStop(1, "rgba(148, 163, 184, 0)");
+
+      chartCtx.beginPath();
+      moistureHistory.forEach((point, index) => {
+        const x = left + (index / (moistureHistory.length - 1)) * chartWidth;
+        const y = top + chartHeight - (point.moisture / 100) * chartHeight;
+        if (index === 0) chartCtx.moveTo(x, y);
+        else chartCtx.lineTo(x, y);
+      });
+      chartCtx.lineTo(left + chartWidth, top + chartHeight);
+      chartCtx.lineTo(left, top + chartHeight);
+      chartCtx.closePath();
+      chartCtx.fillStyle = gradient;
+      chartCtx.fill();
+
+      for (let index = 1; index < moistureHistory.length; index++) {
+        const previous = moistureHistory[index - 1];
+        const point = moistureHistory[index];
+        const x1 = left + ((index - 1) / (moistureHistory.length - 1)) * chartWidth;
+        const y1 = top + chartHeight - (previous.moisture / 100) * chartHeight;
+        const x2 = left + (index / (moistureHistory.length - 1)) * chartWidth;
+        const y2 = top + chartHeight - (point.moisture / 100) * chartHeight;
+        const lineColor = moistureColor(point);
+        chartCtx.strokeStyle = lineColor;
+        chartCtx.lineWidth = 6;
+        chartCtx.lineCap = "round";
+        chartCtx.shadowColor = lineColor;
+        chartCtx.shadowBlur = 16;
+        chartCtx.beginPath();
+        chartCtx.moveTo(x1, y1);
+        chartCtx.lineTo(x2, y2);
+        chartCtx.stroke();
+        chartCtx.shadowBlur = 0;
+
+        chartCtx.strokeStyle = lineColor;
+        chartCtx.lineWidth = 2.5;
+        chartCtx.beginPath();
+        chartCtx.moveTo(x1, y1);
+        chartCtx.lineTo(x2, y2);
+        chartCtx.stroke();
+
+        if (point.pumpActive !== previous.pumpActive) {
+          chartCtx.fillStyle = lineColor;
+          chartCtx.beginPath();
+          chartCtx.arc(x2, y2, 4.5, 0, Math.PI * 2);
+          chartCtx.fill();
+        }
+      }
+
+      const latest = moistureHistory[moistureHistory.length - 1];
+      const latestX = left + chartWidth;
+      const latestY = top + chartHeight - (latest.moisture / 100) * chartHeight;
+      const latestColor = moistureColor(latest);
+      chartCtx.fillStyle = latestColor;
+      chartCtx.beginPath();
+      chartCtx.arc(latestX, latestY, 9, 0, Math.PI * 2);
+      chartCtx.globalAlpha = 0.22;
+      chartCtx.fill();
+      chartCtx.globalAlpha = 1;
+      chartCtx.beginPath();
+      chartCtx.arc(latestX, latestY, 4, 0, Math.PI * 2);
+      chartCtx.fill();
+
+      const chartReading = document.getElementById("chartReading");
+      chartReading.textContent = latest.moisture.toFixed(2) + "%";
+      chartReading.className = "chart-reading " + (
+        latest.pumpActive ? "chart-reading-watering" :
+        latest.moisture < 35 ? "chart-reading-dry" : "chart-reading-good"
+      );
+
+      chartCtx.textAlign = "left";
+      chartCtx.fillStyle = "#91a59a";
+      chartCtx.fillText(moistureHistory[0].time.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }), left, height - 10);
+      chartCtx.textAlign = "right";
+      chartCtx.fillText(latest.time.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }), width - right, height - 10);
+    }
+
+    function drawLeaf(x, y, angle, length, width, droop, colorMain, colorVein) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle + droop);
+
+      ctx.fillStyle = colorMain;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.bezierCurveTo(length * 0.35, -width, length * 0.8, -width * 0.6, length, droop * 18);
+      ctx.bezierCurveTo(length * 0.75, width * 0.7, length * 0.3, width * 0.8, 0, 0);
+      ctx.fill();
+
+      ctx.strokeStyle = colorVein;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(2, 0);
+      ctx.quadraticCurveTo(length * 0.5, droop * 6, length * 0.88, droop * 15);
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function drawRealisticPlant(cx, baseY, h) {
+      const droop = lerp(0.45, -0.05, h);
+      const r = Math.round(lerp(185, 22, h));
+      const g = Math.round(lerp(145, 163, h));
+      const b = Math.round(lerp(68, 74, h));
+      const leafColor = `rgb(${r}, ${g}, ${b})`;
+      const darkLeaf = `rgb(${Math.round(r*0.82)}, ${Math.round(g*0.85)}, ${Math.round(b*0.82)})`;
+      const veinColor = `rgba(255, 255, 255, 0.35)`;
+
+      ctx.fillStyle = "rgba(15, 23, 42, 0.07)";
+      ctx.beginPath();
+      ctx.ellipse(cx, baseY + 2, 54, 8, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = darkLeaf;
+      ctx.lineWidth = 5;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(cx, baseY - 62);
+      ctx.quadraticCurveTo(cx - 3, baseY - 95, cx + lerp(8, 0, h), baseY - lerp(115, 132, h));
+      ctx.stroke();
+
+      drawLeaf(cx - 2, baseY - 82, -2.5, 48, 17, -droop, darkLeaf, veinColor);
+      drawLeaf(cx + 2, baseY - 88, -0.55, 50, 17, droop, darkLeaf, veinColor);
+
+      drawLeaf(cx - 1, baseY - 102, -2.75, 54, 19, -droop * 1.1, leafColor, veinColor);
+      drawLeaf(cx + 1, baseY - 108, -0.35, 55, 19, droop * 1.1, leafColor, veinColor);
+      drawLeaf(cx, baseY - lerp(114, 130, h), -1.55, 44, 15, droop * 0.6, leafColor, veinColor);
+
+      ctx.fillStyle = h > 0.4 ? "#3e2723" : "#78553a";
+      ctx.beginPath();
+      ctx.ellipse(cx, baseY - 62, 42, 7, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      const potGrad = ctx.createLinearGradient(cx - 46, 0, cx + 46, 0);
+      potGrad.addColorStop(0, "#c2623c");
+      potGrad.addColorStop(0.35, "#dc764c");
+      potGrad.addColorStop(1, "#9a4726");
+      ctx.fillStyle = potGrad;
+      ctx.beginPath();
+      ctx.moveTo(cx - 42, baseY - 52);
+      ctx.lineTo(cx + 42, baseY - 52);
+      ctx.lineTo(cx + 31, baseY);
+      ctx.lineTo(cx - 31, baseY);
+      ctx.closePath();
+      ctx.fill();
+
+      const rimGrad = ctx.createLinearGradient(cx - 48, 0, cx + 48, 0);
+      rimGrad.addColorStop(0, "#cf6c44");
+      rimGrad.addColorStop(0.35, "#e58258");
+      rimGrad.addColorStop(1, "#a64e2b");
+      ctx.fillStyle = rimGrad;
+      ctx.beginPath();
+      ctx.roundRect(cx - 47, baseY - 64, 94, 14, 4);
+      ctx.fill();
+    }
+
+    function drawNozzleAndSpray(targetX, targetY) {
+      ctx.strokeStyle = "#65786d";
+      ctx.lineWidth = 6;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(80, 35);
+      ctx.quadraticCurveTo(150, 35, 185, 62);
+      ctx.stroke();
+
+      ctx.save();
+      ctx.translate(185, 62);
+      ctx.rotate(0.42);
+      ctx.fillStyle = "#94a3a0";
+      ctx.beginPath();
+      ctx.roundRect(-4, -5, 16, 10, 2);
+      ctx.fill();
+      ctx.restore();
+
+      if (pumpActive) {
+        for (let i = 0; i < 4; i++) {
+          droplets.push({
+            x: 198,
+            y: 68,
+            vx: 3.8 + Math.random() * 2.2,
+            vy: 1.2 + (Math.random() - 0.5) * 1.4,
+            r: 1.8 + Math.random() * 1.8,
+            alpha: 0.9
+          });
+        }
+      }
+
+      for (let i = droplets.length - 1; i >= 0; i--) {
+        let d = droplets[i];
+        d.x += d.vx;
+        d.y += d.vy;
+        d.vy += 0.08;
+        d.alpha -= 0.022;
+
+        ctx.fillStyle = `rgba(56, 189, 248, ${d.alpha})`;
+        ctx.beginPath();
+        ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (d.alpha <= 0 || d.y > targetY) {
+          droplets.splice(i, 1);
+        }
+      }
+    }
+
+    function simulateDemo(now) {
+      const elapsedSeconds = Math.min((now - lastDemoTick) / 1000, 0.1);
+      lastDemoTick = now;
+      simTimer++;
+
+      if (cycleState === 1 || cycleState === 2) {
+        moisture = Math.min(100, moisture + 0.3 * elapsedSeconds);
+        voltage = 4.85;
+        const burstDuration = cycleState === 1 ? 10000 : 7000;
+
+        if (moisture >= 40) {
+          pumpActive = false;
+          cycleState = 0;
+          demoFirstCycle = false;
+          addLog("Demo: Target reached — pump stopped.");
+        } else if (now - demoPhaseStart >= burstDuration) {
+          pumpActive = false;
+          cycleState = 4;
+          demoPhaseStart = now;
+          demoFirstCycle = false;
+          addLog("Demo: Water burst complete — starting 3-second wait / soak.");
+        }
+      } else if (cycleState === 3 || cycleState === 4) {
+        moisture = Math.max(0, moisture - 0.05 * elapsedSeconds);
+        voltage = 5.00;
+        if (now - demoPhaseStart >= 3000) {
+          cycleState = 0;
+          addLog("Demo: Soak complete — checking moisture again.");
+        }
+      } else {
+        pumpActive = false;
+        moisture = Math.max(24, moisture - 0.2 * elapsedSeconds);
+        voltage = 5.00;
+
+        if (moisture < 35) {
+          cycleState = demoFirstCycle ? 1 : 2;
+          pumpActive = true;
+          demoPhaseStart = now;
+          addLog(cycleState === 1
+            ? "Demo: Starting first 10-second watering cycle."
+            : "Demo: Starting pulsed 7-second watering burst.");
+        }
+      }
+
+      if (simTimer % 12 === 0) updateUI();
+    }
+
+    function animate() {
+      if (isSimulating) simulateDemo(Date.now());
+
+      const targetHealth = moisture < 35 ? 0.08 : 1.0;
+      healthFactor = lerp(healthFactor, targetHealth, 0.04);
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.22)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(60, 214);
+      ctx.lineTo(680, 214);
+      ctx.stroke();
+
+      drawRealisticPlant(370, 214, healthFactor);
+      drawNozzleAndSpray(370, 155);
+
+      requestAnimationFrame(animate);
+    }
+
+    updateUI();
+    recordMoisture();
+    setInterval(() => {
+      if (isSimulating) recordMoisture();
+    }, 1000);
+
+    document.getElementById("clearLogBtn").addEventListener("click", () => {
+      moistureHistory.length = 0;
+      recordMoisture();
+      addLog("Moisture data log cleared.");
+    });
+
+    document.getElementById("exportLogBtn").addEventListener("click", () => {
+      if (!moistureHistory.length) return;
+      const rows = ["timestamp,moisture_percent,pump_voltage,pump_active,cycle_state"];
+      const cycleNames = ["standby", "first_10s", "pulsed_7s", "legacy_soak", "wait_soak"];
+      moistureHistory.forEach(point => {
+        rows.push([
+          point.time.toISOString(),
+          point.moisture.toFixed(2),
+          point.voltage.toFixed(2),
+          point.pumpActive ? "1" : "0",
+          cycleNames[point.cycleState] || "unknown"
+        ].join(","));
+      });
+      const blob = new Blob([rows.join("\n")], { type: "text/csv;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "plant-moisture-log.csv";
+      link.click();
+      URL.revokeObjectURL(url);
+      addLog("Moisture data exported as CSV.");
+    });
+
+    setInterval(() => {
+      document.getElementById('clockText').textContent = new Date().toLocaleTimeString([], {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit'
+      });
+    }, 1000);
+    animate();
+  </script>
+</body>
+</html>
