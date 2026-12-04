@@ -32,6 +32,8 @@ Traditional plant care relies on guesswork, leading to underwatering or root rot
 | **HC-05 Bluetooth (TX)** | `D10` | SoftwareSerial RX |
 | **HC-05 Bluetooth (RX)** | `D11` | SoftwareSerial TX |
 
+<img src="hardware_setup.jpg" alt="Hardware Setup" width="500" style="border-radius: 12px;">
+
 ---
 
 ## ⚙️ Telemetry Protocol (`M, V, P, C`)
