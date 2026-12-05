@@ -47,7 +47,7 @@ void setup() {
   tickerFont = createFont("Monospaced", 19);
   textFont(uiFont);
 
-  String[] options = {"USB Connection (COM6)", "Bluetooth Connection (COM7)", "Demo Mode"};
+  String[] options = {"USB Connection (COM6)", "Bluetooth Connection (com8)", "Demo Mode"};
   int choice = JOptionPane.showOptionDialog(
     null,
     "Choose your telemetry source:",
@@ -63,7 +63,7 @@ void setup() {
   if (choice == 0) {
     targetPort = "COM6";
   } else if (choice == 1) {
-    targetPort = "COM7";
+    targetPort = "com8";
   }
 
   if (!targetPort.equals("")) {
