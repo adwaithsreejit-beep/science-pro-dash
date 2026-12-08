@@ -1,839 +1,1058 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>Smart Plant Watering Dashboard</title>
-  <link rel="icon" type="image/png" href="./Index_icon.png?v=2">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SproutIQ — Smart Plant Care</title>
+  <link rel="icon" type="image/png" href="./Index_icon.png?v=3" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
-    :root {
-      color-scheme: dark;
-      --primary: #42d392;
-      --primary-strong: #22c55e;
-      --primary-hover: #54dfa2;
-      --danger: #fb7185;
-      --accent: #38bdf8;
-      --bg: #09110d;
-      --shell: #0d1711;
-      --card: rgba(20, 32, 25, 0.92);
-      --card-hover: rgba(24, 39, 30, 0.96);
-      --border: rgba(148, 163, 184, 0.12);
-      --border-strong: rgba(148, 163, 184, 0.18);
-      --text: #edf7f1;
-      --muted: #91a59a;
-      --soft-green: rgba(66, 211, 146, 0.12);
-      --soft-blue: rgba(56, 189, 248, 0.12);
-      --canvas-bg: #111b15;
-    }
-    * { box-sizing: border-box; }
-    @keyframes pulse {
-      0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(66, 211, 146, 0); }
-      50% { opacity: 0.72; box-shadow: 0 0 0 5px rgba(66, 211, 146, 0.08); }
-    }
     body {
-      font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background:
-        radial-gradient(circle at 15% 0%, rgba(34, 197, 94, 0.09), transparent 28rem),
-        radial-gradient(circle at 100% 100%, rgba(56, 189, 248, 0.055), transparent 24rem),
-        var(--bg);
-      color: var(--text);
-      margin: 0;
-      min-height: 100vh;
-      padding: 24px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
     }
-    .container {
-      width: 100%;
-      max-width: 980px;
+
+    .botanical-card {
+      border: 1px solid;
+      border-radius: 1.25rem;
     }
-    .topbar {
-      position: relative;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 18px;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-    .topbar::after {
-      content: "";
-      position: absolute;
-      left: 0;
-      right: 0;
-      top: 82px;
-      height: 1px;
-      background: linear-gradient(90deg, transparent, var(--border-strong), transparent);
-      pointer-events: none;
-    }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-    .brand-mark {
-      width: 44px;
-      height: 44px;
-      border: 1px solid rgba(66, 211, 146, 0.22);
-      border-radius: 13px;
-      display: grid;
-      place-items: center;
-      background: linear-gradient(145deg, rgba(66, 211, 146, 0.16), rgba(66, 211, 146, 0.04));
-      color: var(--primary);
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.04);
-    }
-    .brand-mark svg { width: 23px; height: 23px; }
-    .title-group h1 {
-      margin: 0;
-      font-size: 20px;
-      font-weight: 750;
-      letter-spacing: -0.025em;
-    }
-    .title-group p {
-      margin: 4px 0 0;
-      font-size: 12px;
-      color: var(--muted);
-    }
-    .actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    button {
-      background: var(--primary-strong);
-      color: #05130b;
-      border: 1px solid rgba(66, 211, 146, 0.35);
-      min-height: 38px;
-      padding: 8px 14px;
-      border-radius: 10px;
-      font-size: 12px;
-      font-weight: 750;
-      cursor: pointer;
-      transition: 160ms ease;
-    }
-    button:hover { background: var(--primary-hover); transform: translateY(-1px); }
-    button:active { transform: translateY(0); }
-    .sim-pill {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      min-height: 38px;
-      padding: 7px 11px;
-      border-radius: 10px;
-      font-size: 12px;
-      font-weight: 650;
-      color: var(--text);
-      cursor: pointer;
-    }
-    .sim-pill input {
-      accent-color: var(--primary);
-      width: 14px;
-      height: 14px;
-    }
-    .live-dot {
+
+    .custom-scroll::-webkit-scrollbar {
       width: 6px;
       height: 6px;
-      border-radius: 50%;
-      background: var(--primary);
-      animation: pulse 2.4s ease-in-out infinite;
     }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(12, 1fr);
-      gap: 12px;
+    .custom-scroll::-webkit-scrollbar-track {
+      background: rgba(235, 241, 232, 0.6);
+      border-radius: 9999px;
     }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 18px;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.018);
-      backdrop-filter: blur(12px);
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #b7ccb6;
+      border-radius: 9999px;
     }
-    .card::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      border-radius: inherit;
-      pointer-events: none;
-      background: linear-gradient(135deg, rgba(255,255,255,0.025), transparent 35%);
+
+    .dark-dashboard .custom-scroll::-webkit-scrollbar-track { background: #15231b; }
+    .dark-dashboard .custom-scroll::-webkit-scrollbar-thumb { background: #385545; }
+
+    .dark-dashboard {
+      color-scheme: dark;
+      --dashboard-bg: #09120f;
+      --dashboard-surface: #111d18;
+      --dashboard-surface-raised: #17251e;
+      --dashboard-border: #293d32;
+      --dashboard-text: #e4eee7;
+      --dashboard-muted: #9aad9f;
+      background-color: var(--dashboard-bg);
+      background-image:
+        radial-gradient(ellipse at 12% 0%, rgba(31, 111, 67, 0.16), transparent 36rem),
+        radial-gradient(ellipse at 95% 22%, rgba(14, 116, 144, 0.09), transparent 34rem);
+      color: var(--dashboard-text);
     }
-    .metric-card, .visual-card, .log-card { position: relative; overflow: hidden; }
-    .metric-card { border-top-color: rgba(66, 211, 146, 0.16); }
-    .metric-card:nth-child(2) { border-top-color: rgba(56, 189, 248, 0.16); }
-    .metric-card:nth-child(3) { border-top-color: rgba(251, 191, 36, 0.14); }
-    .metric-card { grid-column: span 4; min-height: 144px; }
-    .visual-card { grid-column: span 12; padding: 14px 18px 18px; }
-    .log-card { grid-column: span 12; }
-    .chart-card {
-      grid-column: span 12;
-      border-color: rgba(66, 211, 146, 0.2);
-      box-shadow: 0 16px 42px rgba(0, 0, 0, 0.22), 0 0 32px rgba(66, 211, 146, 0.045);
+
+    .dark-dashboard .botanical-card {
+      background: rgba(17, 29, 24, 0.94);
+      border-color: var(--dashboard-border);
+      box-shadow: 0 14px 36px -24px rgba(0, 0, 0, 0.8);
+      animation: card-enter 420ms cubic-bezier(.2, .75, .25, 1) both;
+      transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
     }
-    .chart-actions {
+
+    .dark-dashboard .botanical-card:hover {
+      border-color: #385545;
+      box-shadow: 0 18px 42px -26px rgba(0, 0, 0, 0.9);
+    }
+
+    .dark-dashboard header.botanical-card { animation-delay: 20ms; }
+    .dark-dashboard main > div:first-child > section:nth-child(1) { animation-delay: 70ms; }
+    .dark-dashboard main > div:first-child > section:nth-child(2) { animation-delay: 120ms; }
+    .dark-dashboard main > div:first-child > section:nth-child(3) { animation-delay: 170ms; }
+    .dark-dashboard main > div:first-child > section:nth-child(4) { animation-delay: 220ms; }
+    .dark-dashboard main > div:nth-child(2) > section { animation-delay: 130ms; }
+
+    .dark-dashboard [class~="bg-white"],
+    .dark-dashboard [class*="bg-[#f"] {
+      background-color: var(--dashboard-surface-raised);
+    }
+
+    .dark-dashboard [class*="bg-emerald-50"] {
+      background-color: #15291f;
+    }
+
+    .dark-dashboard [class*="bg-emerald-100"] {
+      background-color: #1b3527;
+    }
+
+    .dark-dashboard [class*="bg-emerald-700"] {
+      background-color: #197448;
+    }
+
+    .dark-dashboard [class*="bg-emerald-800"] {
+      background-color: #155e3c;
+    }
+
+    .dark-dashboard [class*="bg-emerald-600"] {
+      background-color: #238653;
+    }
+
+    .dark-dashboard [class*="bg-amber-100"] {
+      background-color: #382919;
+    }
+
+    .dark-dashboard [class*="bg-amber-200"] {
+      background-color: #4a351c;
+    }
+
+    .dark-dashboard [class*="bg-sky-100"] {
+      background-color: #142c38;
+    }
+
+    .dark-dashboard [class*="bg-rose-100"] {
+      background-color: #3a2024;
+    }
+
+    .dark-dashboard [class*="bg-stone-100"] {
+      background-color: #202a25;
+    }
+
+    .dark-dashboard [class*="bg-stone-200"] {
+      background-color: #2a3830;
+    }
+
+    .dark-dashboard [class*="text-emerald-950"] { color: #e4eee7; }
+    .dark-dashboard [class*="text-emerald-900"] { color: #c1d0c5; }
+    .dark-dashboard [class*="text-emerald-800"] { color: #b1d5bc; }
+    .dark-dashboard [class*="text-emerald-700"] { color: #80c397; }
+    .dark-dashboard [class*="text-emerald-600"] { color: #77bc91; }
+    .dark-dashboard [class*="text-stone-800"],
+    .dark-dashboard [class*="text-stone-700"] { color: #d3ded7; }
+    .dark-dashboard [class*="text-amber-950"],
+    .dark-dashboard [class*="text-amber-900"] { color: #f0ca8e; }
+    .dark-dashboard [class*="text-rose-950"],
+    .dark-dashboard [class*="text-rose-800"] { color: #f0b4b8; }
+    .dark-dashboard [class*="text-sky-900"] { color: #a4d8ee; }
+
+    .dark-dashboard [class*="border-emerald-"] { border-color: #2b4936; }
+    .dark-dashboard [class*="border-stone-"] { border-color: #34443a; }
+    .dark-dashboard [class*="border-amber-"] { border-color: #624722; }
+    .dark-dashboard [class*="border-rose-"] { border-color: #65353a; }
+    .dark-dashboard [class*="border-sky-"] { border-color: #285064; }
+    .dark-dashboard [class*="border-[#"] { border-color: #2b4034; }
+
+    .dark-dashboard input:not([type="range"]),
+    .dark-dashboard textarea {
+      background-color: #0e1914;
+      border-color: #34483b;
+      color: var(--dashboard-text);
+    }
+
+    .dark-dashboard input::placeholder,
+    .dark-dashboard textarea::placeholder {
+      color: #809488;
+    }
+
+    .dark-dashboard button:not(:disabled) {
+      transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+    }
+
+    .dark-dashboard button:not(:disabled):hover {
+      transform: translateY(-1px);
+    }
+
+    .dark-dashboard button:focus-visible,
+    .dark-dashboard input:focus-visible,
+    .dark-dashboard textarea:focus-visible {
+      outline: 2px solid #65bd83;
+      outline-offset: 3px;
+    }
+
+    .dark-dashboard #statusDot {
+      animation: status-breathe 2.4s ease-in-out infinite;
+    }
+
+    .telemetry-overview {
+      margin-bottom: 1.25rem;
+    }
+
+    .telemetry-meter {
+      min-width: 0;
+      margin-bottom: 0;
+    }
+
+    .watering-illustration {
       display: flex;
+      min-width: 0;
+      flex-direction: column;
       align-items: center;
-      gap: 7px;
-    }
-    .small-button {
-      min-height: 30px;
-      padding: 5px 9px;
-      border-radius: 8px;
-      background: rgba(66, 211, 146, 0.08);
-      color: var(--primary);
-      border: 1px solid rgba(66, 211, 146, 0.14);
-      font-size: 10px;
-    }
-    .small-button:hover { background: rgba(66, 211, 146, 0.14); }
-    .chart-reading {
-      color: #b7ffe0;
-      font-size: 15px;
-      font-weight: 750;
-      letter-spacing: -0.03em;
-      padding: 5px 9px;
-      border-radius: 8px;
-      background: rgba(66, 211, 146, 0.1);
-      border: 1px solid rgba(66, 211, 146, 0.18);
-      font-variant-numeric: tabular-nums;
-    }
-    .chart-reading-dry { color: #fda4af; background: rgba(251, 113, 133, 0.1); border-color: rgba(251, 113, 133, 0.22); }
-    .chart-reading-watering { color: #7dd3fc; background: rgba(56, 189, 248, 0.1); border-color: rgba(56, 189, 248, 0.22); }
-    .chart-reading-good { color: #b7ffe0; background: rgba(66, 211, 146, 0.1); border-color: rgba(66, 211, 146, 0.22); }
-    .chart-legend {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      margin: -3px 0 11px 2px;
-      color: var(--muted);
-      font-size: 10px;
-    }
-    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
-    .legend-swatch { width: 7px; height: 7px; border-radius: 50%; }
-    #moistureChart {
-      height: 230px;
-      background:
-        radial-gradient(ellipse at 75% 15%, rgba(66, 211, 146, 0.09), transparent 48%),
-        linear-gradient(rgba(148, 163, 184, 0.045) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(148, 163, 184, 0.035) 1px, transparent 1px),
-        var(--canvas-bg);
-      background-size: auto, 24px 24px, 24px 24px, auto;
-    }
-    @media (max-width: 720px) { #moistureChart { height: 205px; } }
-    .card-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
-    }
-    .header-label {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .header-icon {
-      width: 28px;
-      height: 28px;
-      display: grid;
-      place-items: center;
-      border-radius: 8px;
-      background: var(--soft-green);
-      color: var(--primary);
-    }
-    .metric-card:nth-child(2) .header-icon {
-      background: var(--soft-blue);
-      color: var(--accent);
-    }
-    .header-icon svg { width: 14px; height: 14px; }
-    .label {
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.09em;
-      color: var(--muted);
-    }
-    .badge {
-      font-size: 10px;
-      font-weight: 750;
-      padding: 5px 8px;
-      border-radius: 999px;
-      border: 1px solid transparent;
-    }
-    .badge-dry { background: rgba(251, 113, 133, 0.12); color: #fda4af; border-color: rgba(251, 113, 133, 0.16); }
-    .badge-ok { background: var(--soft-green); color: var(--primary); border-color: rgba(66, 211, 146, 0.12); }
-    .badge-volt { background: var(--soft-blue); color: #7dd3fc; border-color: rgba(56, 189, 248, 0.12); }
-    .badge-warn { background: rgba(251, 191, 36, 0.11); color: #fcd34d; border-color: rgba(251, 191, 36, 0.18); }
-    .metric {
-      font-size: 42px;
-      font-weight: 760;
-      letter-spacing: -0.045em;
-      line-height: 1.1;
-    }
-    .metric-meta {
-      display: flex;
-      justify-content: space-between;
-      margin-top: 9px;
-      font-size: 10px;
-      color: var(--muted);
-    }
-    .bar-track {
-      width: 100%;
-      height: 5px;
-      background: rgba(148, 163, 184, 0.1);
-      border-radius: 999px;
-      margin-top: 18px;
+      justify-content: center;
       overflow: hidden;
-    }
-    .bar-fill {
-      height: 100%;
-      width: 28%;
-      background: var(--danger);
-      border-radius: 999px;
-      transition: width 400ms ease, background 400ms ease;
-      box-shadow: 0 0 12px currentColor;
-    }
-    canvas {
-      width: 100%;
-      height: 280px;
-      display: block;
-      border-radius: 12px;
+      border: 1px solid #293d32;
+      border-radius: 1rem;
       background:
-        linear-gradient(rgba(148, 163, 184, 0.025) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(148, 163, 184, 0.025) 1px, transparent 1px),
-        var(--canvas-bg);
-      background-size: 24px 24px, 24px 24px, auto;
-      border: 1px solid var(--border);
+        radial-gradient(ellipse at 50% 30%, rgba(35, 134, 83, 0.14), transparent 68%),
+        #0d1914;
+      padding: 0.65rem 0.85rem 0.75rem;
     }
-    .log {
-      background: rgba(5, 11, 7, 0.38);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 14px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 11px;
-      color: var(--muted);
-      height: 56px;
-      overflow-y: auto;
-      line-height: 1.7;
+
+    .plant-scene-canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      min-height: 120px;
+      aspect-ratio: 740 / 240;
+      border-radius: 0.7rem;
+      background:
+        linear-gradient(rgba(148, 163, 184, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.03) 1px, transparent 1px),
+        #101a14;
+      background-size: 20px 20px, 20px 20px, auto;
     }
-    @media (max-width: 720px) {
-      body { padding: 14px; }
-      .topbar { align-items: flex-start; }
-      .actions { width: 100%; }
-      .metric-card { grid-column: span 6; }
-      .metric { font-size: 36px; }
-      canvas { height: 220px; }
+
+    .illustration-caption {
+      margin-top: 0.15rem;
+      color: #9aad9f;
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-align: center;
+      text-transform: uppercase;
     }
-    @media (max-width: 480px) {
-      .brand-mark { display: none; }
-      .metric-card { grid-column: span 12; min-height: 128px; }
-      #connectBtn { flex: 1; }
-      .topbar { margin-bottom: 12px; }
+
+    .watering-illustration.is-pumping {
+      border-color: rgba(56, 189, 248, 0.4);
+      box-shadow: inset 0 0 28px rgba(56, 189, 248, 0.06);
+    }
+
+    .watering-illustration.has-fault {
+      border-color: #65353a;
+      background: radial-gradient(ellipse at 50% 30%, rgba(190, 60, 70, 0.1), transparent 68%), #171312;
+    }
+
+    @keyframes card-enter {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes status-breathe {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.55; }
+    }
+
+    @media (min-width: 900px) and (max-width: 1023px) {
+      .dark-dashboard main.grid {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+      }
+
+      .dark-dashboard main.grid > div:first-child { grid-column: span 7 / span 7; }
+      .dark-dashboard main.grid > div:nth-child(2) { grid-column: span 5 / span 5; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .dark-dashboard *,
+      .dark-dashboard *::before,
+      .dark-dashboard *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+      }
+
     }
   </style>
 </head>
-<body>
+<body class="min-h-screen antialiased selection:bg-emerald-200 selection:text-emerald-950 dark-dashboard">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
 
-  <div class="container">
-    <div class="topbar">
-      <div class="brand">
-        <div class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-            <path d="M12 21V10"/><path d="M12 14c-4.5 0-7-2.7-7-7 4.5 0 7 2.7 7 7Z"/><path d="M12 11c4.5 0 7-2.7 7-7-4.5 0-7 2.7-7 7Z"/>
-          </svg>
-        </div>
-        <div class="title-group">
-          <h1>Plant Control</h1>
-          <p>Automated irrigation monitoring</p>
-        </div>
-      </div>
-      <div class="actions">
-        <label class="sim-pill">
-          <input type="checkbox" id="simToggle" checked>
-          Demo Mode
-        </label>
-        <button id="connectBtn">Connect Arduino</button>
-      </div>
-    </div>
-
-    <div class="grid">
-      <div class="card metric-card">
-        <div class="card-header">
-          <span class="header-label">
-            <span class="header-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22V10"/><path d="M12 15c-4.7 0-7-3-7-7 4.7 0 7 3 7 7Z"/><path d="M12 12c4.7 0 7-3 7-7-4.7 0-7 3-7 7Z"/></svg>
-            </span>
-            <span class="label">Soil Moisture</span>
-          </span>
-          <span id="moistureBadge" class="badge badge-dry">Dry Soil</span>
-        </div>
-        <div id="moistureVal" class="metric">28.00%</div>
-        <div class="bar-track">
-          <div id="moistureBar" class="bar-fill"></div>
-        </div>
-        <div class="metric-meta"><span>0% Dry</span><span>100% Saturated</span></div>
-      </div>
-
-      <div class="card metric-card">
-        <div class="card-header">
-          <span class="header-label">
-            <span class="header-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m13 2-9 12h8l-1 8 9-12h-8l1-8Z"/></svg>
-            </span>
-            <span class="label">Pump Supply</span>
-          </span>
-          <span class="badge badge-volt">5V Rail</span>
-        </div>
-        <div id="voltageVal" class="metric">5.00V</div>
-        <div class="bar-track">
-          <div id="voltageBar" class="bar-fill" style="width: 100%; background: var(--accent);"></div>
-        </div>
-        <div class="metric-meta"><span>Low voltage</span><span>Nominal 5V</span></div>
-      </div>
-
-      <div class="card metric-card">
-        <div class="card-header">
-          <span class="header-label">
-            <span class="header-icon" aria-hidden="true" style="background:rgba(251,191,36,.10);color:#fbbf24">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-            </span>
-            <span class="label">System Status</span>
-          </span>
-          <span id="pumpBadge" class="badge badge-ok">Standby</span>
-        </div>
-        <div class="metric" id="statusText" style="font-size:32px">Ready</div>
-        <div class="bar-track" style="margin-top:22px">
-          <div class="bar-fill" id="statusBar" style="width:100%; background:var(--primary)"></div>
-        </div>
-        <div class="metric-meta"><span id="connectionMeta">Demo source</span><span id="clockText">--:--:--</span></div>
-      </div>
-
-      <div class="card visual-card">
-        <div class="card-header">
-          <span class="label">Plant Condition &amp; Nozzle Output</span>
-          <span class="badge badge-ok" id="liveBadge"><span class="live-dot" style="display:inline-block;margin-right:6px;vertical-align:middle"></span><span id="liveText">Live Demo</span></span>
-        </div>
-        <canvas id="canvas" width="740" height="240"></canvas>
-      </div>
-
-      <div class="card chart-card">
-        <div class="card-header">
-          <span class="header-label">
-            <span class="header-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3v18h18"/><path d="m7 16 4-4 3 2 5-7"/></svg>
-            </span>
-            <span class="label">Moisture Data Log</span>
-          </span>
-          <div class="chart-actions">
-            <span class="chart-reading" id="chartReading">28.00%</span>
-            <button class="small-button" id="clearLogBtn" type="button">Clear</button>
-            <button class="small-button" id="exportLogBtn" type="button">Export CSV</button>
+    <!-- Top Header & Serial Control Bar -->
+    <header class="botanical-card p-5 sm:p-6 mb-6">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="w-12 h-12 rounded-2xl bg-emerald-700 text-white flex items-center justify-center shrink-0 shadow-sm">
+            <!-- Inline Botanical Leaf & Droplet SVG -->
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
+              <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-emerald-950">SproutIQ</h1>
+              <span id="statusBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-900 border border-amber-200">
+                <span id="statusDot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+                <span id="statusText">Demo Mode (Simulated)</span>
+              </span>
+            </div>
+            <p class="text-sm text-emerald-900/70 mt-0.5">
+              Smart plant care · live irrigation · on-device AI
+            </p>
           </div>
         </div>
-        <div class="chart-legend" aria-label="Graph state colors">
-          <span class="legend-item"><span class="legend-swatch" style="background:#fb7185"></span>Below limit (&lt;35%)</span>
-          <span class="legend-item"><span class="legend-swatch" style="background:#38bdf8"></span>Watering (Relay Pin 7)</span>
-          <span class="legend-item"><span class="legend-swatch" style="background:#42d392"></span>Good (&ge;35%)</span>
+
+        <!-- Serial Action Buttons -->
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button
+            id="connectBtn"
+            type="button"
+            class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-emerald-700 hover:bg-emerald-800 active:scale-[0.99] text-white transition cursor-pointer shadow-sm"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 2v6" />
+              <path d="m16 6-4 4-4-4" />
+              <rect x="6" y="12" width="12" height="6" rx="2" />
+              <path d="M10 18v4" />
+              <path d="M14 18v4" />
+            </svg>
+            Connect Arduino (9600)
+          </button>
+
+          <button
+            id="disconnectBtn"
+            type="button"
+            disabled
+            class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-white hover:bg-stone-100 disabled:opacity-45 disabled:pointer-events-none text-stone-800 border border-stone-300 transition cursor-pointer"
+          >
+            Disconnect
+          </button>
+
+          <button
+            id="demoModeBtn"
+            type="button"
+            class="inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl text-sm font-medium bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 transition cursor-pointer"
+          >
+            Sim Controls
+          </button>
         </div>
-        <canvas id="moistureChart" width="740" height="230"></canvas>
       </div>
 
-      <div class="card log-card">
-        <div class="card-header">
-          <span class="label">System Log</span>
-        </div>
-        <div id="logBox" class="log">System ready. Running in Demo Mode.</div>
+      <!-- Toast / Status Banner (replaces alert()) -->
+      <div id="bannerMessage" class="hidden mt-4 px-4 py-2.5 rounded-xl text-sm font-medium border flex items-center justify-between gap-3">
+        <span id="bannerText"></span>
+        <button id="closeBannerBtn" type="button" class="text-xs uppercase tracking-wider font-semibold opacity-70 hover:opacity-100 cursor-pointer">Dismiss</button>
       </div>
-    </div>
+    </header>
+
+    <!-- Main 12-Column Responsive Grid -->
+    <main class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+      <!-- Left Column: Live Soil Gauge, Plant Profiles, Simulation & Serial Monitor (7 cols) -->
+      <div class="lg:col-span-7 space-y-6">
+
+        <!-- Live Soil Moisture & Pulse-Soak Status Card -->
+        <section class="botanical-card p-5 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+            <div>
+              <span class="text-xs font-semibold uppercase tracking-wider text-emerald-700">Live Root-Zone Telemetry</span>
+              <h2 id="activePlantTitle" class="text-xl font-bold text-emerald-950 mt-0.5">ZZ Plant</h2>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <span id="cycleStatePill" class="px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-wide bg-emerald-100 text-emerald-800 border border-emerald-200">
+                READY · STABLE
+              </span>
+            </div>
+          </div>
+
+          <!-- Moisture Readout -->
+          <div class="telemetry-overview">
+            <div class="bg-[#f7faf5] border border-[#dce8d8] rounded-2xl p-4 sm:p-5 telemetry-meter">
+              <div class="flex items-end justify-between gap-4 mb-3">
+                <div>
+                  <div class="text-xs font-medium text-emerald-900/65 mb-1">Soil Moisture</div>
+                  <div class="flex items-baseline gap-2">
+                    <span id="moistureValue" class="text-4xl sm:text-5xl font-bold tracking-tight text-emerald-950">50%</span>
+                    <span id="moistureDeltaText" class="text-sm font-medium text-emerald-700">Target ≥ 20%</span>
+                  </div>
+                </div>
+                <div class="text-right">
+                  <div class="text-xs font-medium text-emerald-900/65 mb-1">Watering Policy</div>
+                  <div class="text-xs sm:text-sm font-semibold text-emerald-900">10s → 3s → (7s → 3s)↻</div>
+                </div>
+              </div>
+
+              <!-- Progress Track with Threshold Marker -->
+              <div class="relative w-full h-4 rounded-full bg-emerald-100 overflow-visible border border-emerald-200/80">
+                <div
+                  id="moistureBar"
+                  class="h-full rounded-full bg-gradient-to-r from-amber-500 via-emerald-600 to-teal-600 transition-all duration-300"
+                  style="width: 50%;"
+                ></div>
+                <div
+                  id="thresholdMarker"
+                  title="Dry Threshold"
+                  class="absolute top-1/2 -translate-y-1/2 w-1 h-6 bg-rose-600 rounded-full shadow transition-all duration-300"
+                  style="left: 20%;"
+                ></div>
+              </div>
+              <div class="flex justify-between text-[11px] font-medium text-emerald-900/60 mt-2">
+                <span>0% Dry (ADC 712)</span>
+                <span id="thresholdLabel" class="text-rose-700 font-semibold">Dry Limit: 20%</span>
+                <span>100% Wet (ADC 130)</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Telemetry Metric Chips -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="rounded-2xl bg-[#f7faf5] border border-[#dfeadc] p-3.5">
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-emerald-900/60">Pump Relay (D7)</div>
+              <div id="pumpStateText" class="text-base font-bold text-emerald-950 mt-1">OFF (HIGH)</div>
+            </div>
+            <div class="rounded-2xl bg-[#f7faf5] border border-[#dfeadc] p-3.5">
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-emerald-900/60">Raw ADC (A0)</div>
+              <div id="rawAdcText" class="text-base font-bold text-emerald-950 mt-1">421</div>
+            </div>
+            <div class="rounded-2xl bg-[#f7faf5] border border-[#dfeadc] p-3.5">
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-emerald-900/60">Rail Voltage</div>
+              <div id="voltageText" class="text-base font-bold text-emerald-950 mt-1">5.00 V</div>
+            </div>
+            <div class="rounded-2xl bg-[#f7faf5] border border-[#dfeadc] p-3.5">
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-emerald-900/60">Sensor Health</div>
+              <div id="faultText" class="text-base font-bold text-emerald-700 mt-1">NORMAL</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="botanical-card p-5 sm:p-6 plant-scene-card">
+          <div class="flex items-center justify-between gap-3 mb-3">
+            <div>
+              <span class="text-xs font-semibold uppercase tracking-wider text-emerald-700">Live Plant Visualization</span>
+              <h2 class="text-lg font-bold text-emerald-950">Plant Condition &amp; Nozzle Output</h2>
+            </div>
+          </div>
+          <figure id="wateringIllustration" class="watering-illustration" aria-labelledby="illustrationCaption">
+            <canvas id="plantScene" class="plant-scene-canvas" width="740" height="240" role="img" aria-label="Animated illustration of a plant and irrigation pump nozzle"></canvas>
+            <figcaption id="illustrationCaption" class="illustration-caption">Pump idle · roots resting</figcaption>
+          </figure>
+        </section>
+
+        <!-- Plant Profile Selector Card -->
+        <section class="botanical-card p-5 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <span class="text-xs font-semibold uppercase tracking-wider text-emerald-700">Botanical Profiles</span>
+              <h2 class="text-lg font-bold text-emerald-950">Select Active Plant</h2>
+            </div>
+            <span id="lastCmdSentText" class="text-xs font-mono px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200">
+              Last cmd: none
+            </span>
+          </div>
+
+          <div id="plantGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
+            <!-- Populated dynamically via JS -->
+          </div>
+
+          <div id="plantCareNote" class="mt-4 p-3.5 rounded-xl bg-emerald-50/80 border border-emerald-200/80 text-xs sm:text-sm text-emerald-950 leading-relaxed">
+            <!-- Populated dynamically with active plant care guidance -->
+          </div>
+        </section>
+
+        <!-- Simulated Sensor & Demo Testing Panel -->
+        <section id="simPanel" class="botanical-card p-5 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <span class="text-xs font-semibold uppercase tracking-wider text-teal-700">Science Fair &amp; Lab Simulator</span>
+              <h2 class="text-lg font-bold text-emerald-950">Simulated Soil Moisture &amp; Pulse Engine</h2>
+            </div>
+            <button
+              id="triggerDryTestBtn"
+              type="button"
+              class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 transition cursor-pointer"
+            >
+              Simulate Dry Soil (10%)
+            </button>
+          </div>
+
+          <p class="text-xs text-emerald-900/70 mb-4">
+            When no Arduino is connected over Web Serial, this local simulator runs the exact 10s initial burst → 3s soak → 7s pulse → 3s soak state machine so you can test watering alerts and plant AI live.
+          </p>
+
+          <div class="flex items-center gap-4">
+            <label for="simMoistureSlider" class="text-xs font-semibold text-emerald-950 shrink-0">Simulated Moisture:</label>
+            <input
+              id="simMoistureSlider"
+              type="range"
+              min="0"
+              max="100"
+              value="50"
+              class="w-full accent-emerald-700 cursor-pointer"
+            />
+            <span id="simMoistureReadout" class="text-sm font-bold text-emerald-900 w-12 text-right">50%</span>
+          </div>
+        </section>
+
+        <!-- Serial Telemetry Console -->
+        <section class="botanical-card p-5 sm:p-6">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <div>
+              <span class="text-xs font-semibold uppercase tracking-wider text-emerald-700">Serial Bus Stream</span>
+              <h2 class="text-lg font-bold text-emerald-950">Telemetry &amp; Command Log</h2>
+            </div>
+            <button
+              id="clearLogBtn"
+              type="button"
+              class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-stone-100 hover:bg-stone-200 text-stone-700 border border-stone-200 transition cursor-pointer"
+            >
+              Clear Log
+            </button>
+          </div>
+
+          <div id="serialLog" class="custom-scroll h-44 overflow-y-auto rounded-xl bg-[#112016] text-emerald-100 font-mono text-xs p-3.5 space-y-1.5">
+            <div class="text-emerald-400/80">[System] Ready. Connect Arduino Uno at 9600 baud or use simulated soil controls.</div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Right Column: Plant-Focused AI Assistant & OLED Sender (5 cols) -->
+      <div class="lg:col-span-5">
+        <section class="botanical-card p-5 sm:p-6 flex flex-col h-full lg:sticky lg:top-6">
+          <div class="flex items-start justify-between gap-2 pb-4 border-b border-emerald-100">
+            <div>
+              <span class="text-xs font-semibold uppercase tracking-wider text-emerald-700">On-Device AI Assistant</span>
+              <h2 class="text-xl font-bold text-emerald-950 mt-0.5">Ask SproutIQ</h2>
+              <p id="aiEngineStatus" class="text-xs text-emerald-900/65 mt-0.5">Checking Chrome Prompt API &amp; plant advisor...</p>
+            </div>
+
+            <label class="inline-flex items-center gap-2 text-xs font-semibold text-emerald-900 bg-emerald-50 px-3 py-2 rounded-xl border border-emerald-200 cursor-pointer select-none">
+              <input id="autoSendOledToggle" type="checkbox" class="rounded accent-emerald-700 cursor-pointer" />
+              <span>Auto-send to OLED</span>
+            </label>
+          </div>
+
+          <!-- Quick Question Chips -->
+          <div class="mt-4">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-emerald-900/60 mb-2">Try asking</div>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" data-q="Why does my plant use a 10s burst then 3s soak and 7s pulses?" class="quick-q px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[#eff5ec] hover:bg-emerald-100 text-emerald-900 border border-emerald-200/80 transition cursor-pointer">
+                Why 10s/3s/7s cycle?
+              </button>
+              <button type="button" data-q="How is my active plant doing right now with its current soil moisture?" class="quick-q px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[#eff5ec] hover:bg-emerald-100 text-emerald-900 border border-emerald-200/80 transition cursor-pointer">
+                Check current plant
+              </button>
+              <button type="button" data-q="How do I prevent root rot while keeping soil healthy?" class="quick-q px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[#eff5ec] hover:bg-emerald-100 text-emerald-900 border border-emerald-200/80 transition cursor-pointer">
+                Prevent root rot
+              </button>
+              <button type="button" data-q="How does sunlight, temperature, and humidity affect watering?" class="quick-q px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[#eff5ec] hover:bg-emerald-100 text-emerald-900 border border-emerald-200/80 transition cursor-pointer">
+                Light &amp; climate tips
+              </button>
+            </div>
+          </div>
+
+          <!-- Conversation Feed -->
+          <div id="chatFeed" class="custom-scroll flex-1 min-h-[300px] max-h-[440px] overflow-y-auto space-y-3 my-4 pr-1">
+            <div class="rounded-2xl bg-[#f4f9f2] border border-emerald-200/80 p-3.5 text-sm text-emerald-950">
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="text-xs font-bold text-emerald-800">SproutIQ AI</span>
+                <span class="text-[11px] text-emerald-700/70">General AI</span>
+              </div>
+              <p class="leading-relaxed">
+                Ask about anything, or paste a story or passage and ask for a summary. I’ll answer the topic you asked about; plant readings are only used when they’re relevant. Your text stays on this device.
+              </p>
+            </div>
+          </div>
+
+          <!-- Latest Concise OLED Preview & Direct Send -->
+          <div class="rounded-2xl bg-[#15261b] text-emerald-50 p-3.5 mb-3">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-emerald-300">OLED Preview (AI: line)</span>
+              <button
+                id="sendLatestOledBtn"
+                type="button"
+                class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition cursor-pointer"
+              >
+                Send to OLED
+              </button>
+            </div>
+            <div id="oledPreviewText" class="font-mono text-xs text-emerald-100 break-words min-h-[2rem]">
+              ZZ Plant at 50% moisture. Above 20% dry limit; roots stable.
+            </div>
+          </div>
+
+          <!-- Question Input Form -->
+          <form id="questionForm" class="space-y-2.5">
+            <label for="questionInput" class="sr-only">Ask SproutIQ anything or paste text to summarize</label>
+            <textarea
+              id="questionInput"
+              rows="4"
+              placeholder="Ask anything, or paste a story/passage and ask: “Summarize this in a few paragraphs.”..."
+              class="w-full rounded-xl border border-emerald-200 bg-white px-3.5 py-2.5 text-sm text-emerald-950 placeholder:text-emerald-900/45 focus:outline-none focus:ring-2 focus:ring-emerald-600 resize-none"
+            ></textarea>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] text-emerald-900/60">Up to 300 words · Shift+Enter for a new line</span>
+              <button
+                id="askBtn"
+                type="submit"
+                class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-emerald-700 hover:bg-emerald-800 text-white transition cursor-pointer shadow-sm"
+              >
+                <span>Ask SproutIQ</span>
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m22 2-7 20-4-9-9-4Z" />
+                  <path d="M22 2 11 13" />
+                </svg>
+              </button>
+            </div>
+          </form>
+        </section>
+      </div>
+    </main>
   </div>
 
   <script>
-    const canvas = document.getElementById('canvas');
-    const ctx = canvas.getContext('2d');
-    const chartCanvas = document.getElementById('moistureChart');
-    const chartCtx = chartCanvas.getContext('2d');
-    const moistureHistory = [];
-
-    let moisture = 28;
-    let voltage = 5.00;
-    let pumpActive = false;
-    let cycleState = 0;
-    let isSimulating = true;
-    let isConnected = false;
-    let simTimer = 0;
-    let demoPhaseStart = 0;
-    let demoFirstCycle = true;
-    let lastDemoTick = Date.now();
-    let healthFactor = 0;
-    let droplets = [];
-
-    const simToggle = document.getElementById('simToggle');
-    simToggle.addEventListener('change', (e) => {
-      isSimulating = e.target.checked;
-      document.getElementById('connectionMeta').textContent = isSimulating ? "Demo source" : (isConnected ? "Bluetooth / Serial" : "Waiting for connection");
-      document.getElementById('liveText').textContent = isSimulating ? "Live Demo" : (isConnected ? "Live Arduino" : "Standby");
-      addLog(isSimulating ? "Demo Mode enabled." : "Switched to live Arduino Serial/Bluetooth input.");
-    });
-
-    function addLog(msg) {
-      const box = document.getElementById('logBox');
-      const t = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-      box.innerHTML += `<br>[${t}] ${msg}`;
-      box.scrollTop = box.scrollHeight;
-    }
-
-    document.getElementById('connectBtn').addEventListener('click', async () => {
-      if (!("serial" in navigator)) {
-        alert("Web Serial is not supported in this browser. Please use Google Chrome or Microsoft Edge on your laptop.");
-        return;
+    // -------------------------------------------------------------------------
+    // 1. Plant Profiles & State Definitions
+    // -------------------------------------------------------------------------
+    const PLANT_PROFILES = [
+      {
+        index: 0,
+        name: "ZZ Plant",
+        dryLimit: 20,
+        badge: "Low Water",
+        tip: "Stores water in rhizomes; prefers letting the top soil dry well before a brief pulse-soak.",
+        careFocus: "rhizome storage and avoiding soggy potting mix"
+      },
+      {
+        index: 1,
+        name: "General Soil",
+        dryLimit: 35,
+        badge: "Balanced",
+        tip: "Balanced all-purpose moisture target for mixed foliage and standard garden beds.",
+        careFocus: "even aeration and steady root-zone moisture"
+      },
+      {
+        index: 2,
+        name: "Fern",
+        dryLimit: 65,
+        badge: "Moisture Loving",
+        tip: "Thrives on consistently damp, airy substrate; dry roots stress fronds quickly.",
+        careFocus: "consistent moisture and humid leaf microclimate"
+      },
+      {
+        index: 3,
+        name: "Succulent",
+        dryLimit: 15,
+        badge: "Arid / Dry",
+        tip: "Needs deep drainage and low moisture frequency to protect fleshy leaves and roots from rot.",
+        careFocus: "fast drainage and long dry intervals between waterings"
+      },
+      {
+        index: 4,
+        name: "Tomato",
+        dryLimit: 45,
+        badge: "Steady Hydration",
+        tip: "Consistent moisture supports strong stems, blossom health, and even fruit development.",
+        careFocus: "steady root hydration to prevent blossom-end stress and cracking"
       }
-      try {
-        const port = await navigator.serial.requestPort();
-        await port.open({ baudRate: 9600 });
-        isConnected = true;
-        simToggle.checked = false;
-        isSimulating = false;
-        moistureHistory.length = 0; // Reset demo points when live device connects
-        document.getElementById('connectBtn').textContent = "Connected";
-        document.getElementById('connectBtn').style.background = "var(--primary)";
-        document.getElementById('connectionMeta').textContent = "Bluetooth / Serial";
-        document.getElementById('liveText').textContent = "Live Arduino";
-        addLog("Connected to Arduino (9600 baud). Receiving live sensor data...");
-        readSerial(port);
-      } catch (err) {
-        addLog("Connection canceled or failed: " + err.message);
-      }
-    });
+    ];
 
-    async function readSerial(port) {
-      const decoder = new TextDecoderStream();
-      port.readable.pipeTo(decoder.writable);
-      const reader = decoder.readable.getReader();
-      let buffer = "";
+    const state = {
+      plantIndex: 0,
+      moisture: 50,
+      voltage: "5.00",
+      pumpOn: false,
+      cycleCode: 0, // 0=idle/stable, 1=first 10s burst, 2=7s repeat burst, 4=3s soak break
+      rawAdc: 421,
+      fault: 0,
+      simMoisture: 50,
+      simInBurst: false,
+      simInSoak: false,
+      simIsFirstBurst: true,
+      simPhaseStart: Date.now(),
+      simSessionStart: Date.now(),
+      simSessionLocked: false,
+      latestOledAdvice: "ZZ Plant at 50% moisture. Above 20% dry limit; roots stable.",
+      serialPort: null,
+      serialWriter: null,
+      serialReader: null,
+      readLoopActive: false,
+      isConnected: false,
+      lastSerialPacketAt: 0
+    };
 
-      while (true) {
-        const { value, done } = await reader.read();
-        if (done) break;
-        buffer += value;
-        let lines = buffer.split('\n');
-        buffer = lines.pop();
-        for (let line of lines) {
-          line = line.trim();
-          // Parses "M:28,V:4.85,P:1,C:1"; C is optional for older sketches.
-          if (line.startsWith("M:")) {
-            const fields = {};
-            line.split(',').forEach(part => {
-              const separator = part.indexOf(':');
-              if (separator > 0) fields[part.slice(0, separator).trim()] = part.slice(separator + 1).trim();
-            });
-            if (fields.M !== undefined && fields.V !== undefined && fields.P !== undefined) {
-              moisture = Math.min(100, Math.max(0, parseFloat(fields.M) || 0));
-              voltage = parseFloat(fields.V) || 0;
-              let active = parseInt(fields.P, 10) === 1;
-              cycleState = fields.C === undefined
-                ? (active ? null : 0)
-                : Math.min(4, Math.max(0, parseInt(fields.C, 10) || 0));
-              if (active !== pumpActive) {
-                pumpActive = active;
-                addLog(pumpActive ? "Pump relay ON." : "Pump relay OFF.");
-              }
-              updateUI();
-              recordMoisture(); // Plot immediately in sync with Arduino's 1-second updates
-            }
-          }
-        }
-      }
-    }
+    // -------------------------------------------------------------------------
+    // 2. DOM References
+    // -------------------------------------------------------------------------
+    const el = {
+      statusBadge: document.getElementById("statusBadge"),
+      statusDot: document.getElementById("statusDot"),
+      statusText: document.getElementById("statusText"),
+      connectBtn: document.getElementById("connectBtn"),
+      disconnectBtn: document.getElementById("disconnectBtn"),
+      demoModeBtn: document.getElementById("demoModeBtn"),
+      bannerMessage: document.getElementById("bannerMessage"),
+      bannerText: document.getElementById("bannerText"),
+      closeBannerBtn: document.getElementById("closeBannerBtn"),
+      activePlantTitle: document.getElementById("activePlantTitle"),
+      cycleStatePill: document.getElementById("cycleStatePill"),
+      moistureValue: document.getElementById("moistureValue"),
+      moistureDeltaText: document.getElementById("moistureDeltaText"),
+      moistureBar: document.getElementById("moistureBar"),
+      wateringIllustration: document.getElementById("wateringIllustration"),
+      plantScene: document.getElementById("plantScene"),
+      illustrationCaption: document.getElementById("illustrationCaption"),
+      thresholdMarker: document.getElementById("thresholdMarker"),
+      thresholdLabel: document.getElementById("thresholdLabel"),
+      pumpStateText: document.getElementById("pumpStateText"),
+      rawAdcText: document.getElementById("rawAdcText"),
+      voltageText: document.getElementById("voltageText"),
+      faultText: document.getElementById("faultText"),
+      plantGrid: document.getElementById("plantGrid"),
+      plantCareNote: document.getElementById("plantCareNote"),
+      lastCmdSentText: document.getElementById("lastCmdSentText"),
+      simPanel: document.getElementById("simPanel"),
+      simMoistureSlider: document.getElementById("simMoistureSlider"),
+      simMoistureReadout: document.getElementById("simMoistureReadout"),
+      triggerDryTestBtn: document.getElementById("triggerDryTestBtn"),
+      serialLog: document.getElementById("serialLog"),
+      clearLogBtn: document.getElementById("clearLogBtn"),
+      aiEngineStatus: document.getElementById("aiEngineStatus"),
+      autoSendOledToggle: document.getElementById("autoSendOledToggle"),
+      chatFeed: document.getElementById("chatFeed"),
+      oledPreviewText: document.getElementById("oledPreviewText"),
+      sendLatestOledBtn: document.getElementById("sendLatestOledBtn"),
+      questionForm: document.getElementById("questionForm"),
+      questionInput: document.getElementById("questionInput"),
+      askBtn: document.getElementById("askBtn")
+    };
+    const plantSceneContext = el.plantScene.getContext("2d");
+    const plantSceneDroplets = [];
+    let plantSceneHealth = 1;
+    let plantSceneLastFrame = 0;
+    let plantSceneLastDrop = 0;
 
-    function updateUI() {
-      const isDry = moisture < 35;
-      document.getElementById('moistureVal').textContent = moisture.toFixed(2) + "%";
-      const mBar = document.getElementById('moistureBar');
-      mBar.style.width = moisture + "%";
-      mBar.style.background = isDry ? "var(--danger)" : "var(--primary)";
 
-      const mBadge = document.getElementById('moistureBadge');
-      mBadge.textContent = isDry ? "Dry Soil" : "Optimal";
-      mBadge.className = "badge " + (isDry ? "badge-dry" : "badge-ok");
-
-      document.getElementById('voltageVal').textContent = voltage.toFixed(2) + "V";
-      const vPct = Math.min(100, Math.max(0, (voltage / 5.0) * 100));
-      document.getElementById('voltageBar').style.width = vPct + "%";
-
-      const pBadge = document.getElementById('pumpBadge');
-      const statusText = document.getElementById('statusText');
-      const statusBar = document.getElementById('statusBar');
-      if (cycleState === 1) {
-        pBadge.textContent = "First Cycle";
-        pBadge.className = "badge badge-volt";
-        statusText.textContent = "First 10s cycle";
-        statusBar.style.width = "100%";
-        statusBar.style.background = "var(--accent)";
-      } else if (cycleState === 2) {
-        pBadge.textContent = "Pulse Burst";
-        pBadge.className = "badge badge-volt";
-        statusText.textContent = "Pulsed 7s burst";
-        statusBar.style.width = "72%";
-        statusBar.style.background = "var(--accent)";
-      } else if (cycleState === 3 || cycleState === 4) {
-        pBadge.textContent = "Soak Pause";
-        pBadge.className = "badge badge-warn";
-        statusText.textContent = "Wait / soak";
-        statusBar.style.width = "48%";
-        statusBar.style.background = "#fbbf24";
-      } else if (pumpActive) {
-        pBadge.textContent = "Pump Active";
-        pBadge.className = "badge badge-volt";
-        statusText.textContent = "Watering";
-        statusBar.style.width = "100%";
-        statusBar.style.background = "var(--accent)";
-      } else {
-        pBadge.textContent = "Standby";
-        pBadge.className = "badge badge-ok";
-        statusText.textContent = isDry ? "Needs water" : "Healthy";
-        statusBar.style.width = isDry ? "38%" : "100%";
-        statusBar.style.background = isDry ? "var(--danger)" : "var(--primary)";
-      }
-    }
-
-    function lerp(a, b, t) { return a + (b - a) * t; }
-
-    function recordMoisture() {
-      moistureHistory.push({
-        time: new Date(),
-        moisture: moisture,
-        voltage: voltage,
-        pumpActive: pumpActive,
-        cycleState: cycleState
-      });
-      if (moistureHistory.length > 60) moistureHistory.shift();
-      drawMoistureChart();
-    }
-
-    function moistureColor(point) {
-      if (point.pumpActive) return "#38bdf8";
-      if (point.moisture < 35) return "#fb7185";
-      return "#42d392";
-    }
-
-    function drawMoistureChart() {
-      const width = chartCanvas.width;
-      const height = chartCanvas.height;
-      chartCtx.clearRect(0, 0, width, height);
-
-      const left = 48;
-      const right = 18;
-      const top = 18;
-      const bottom = 30;
-      const chartWidth = width - left - right;
-      const chartHeight = height - top - bottom;
-
-      chartCtx.font = "10px Inter, sans-serif";
-      chartCtx.textAlign = "right";
-      chartCtx.textBaseline = "middle";
-      chartCtx.fillStyle = "#91a59a";
-
-      for (let i = 0; i <= 4; i++) {
-        const value = i * 25;
-        const y = top + chartHeight - (value / 100) * chartHeight;
-        chartCtx.strokeStyle = "rgba(148, 163, 184, 0.09)";
-        chartCtx.lineWidth = 1;
-        chartCtx.beginPath();
-        chartCtx.moveTo(left, y);
-        chartCtx.lineTo(width - right, y);
-        chartCtx.stroke();
-        chartCtx.fillText(value + "%", left - 10, y);
-      }
-
-      chartCtx.fillStyle = "rgba(251, 113, 133, 0.11)";
-      const dryY = top + chartHeight - (35 / 100) * chartHeight;
-      chartCtx.fillRect(left, dryY, chartWidth, top + chartHeight - dryY);
-      chartCtx.setLineDash([7, 5]);
-      chartCtx.strokeStyle = "rgba(251, 113, 133, 0.68)";
-      chartCtx.lineWidth = 1.5;
-      chartCtx.beginPath();
-      chartCtx.moveTo(left, dryY);
-      chartCtx.lineTo(width - right, dryY);
-      chartCtx.stroke();
-      chartCtx.setLineDash([]);
-      chartCtx.textAlign = "right";
-      chartCtx.fillStyle = "#fda4af";
-      chartCtx.fillText("DRY LIMIT 35%", width - right - 5, dryY - 8);
-
-      if (moistureHistory.length < 2) {
-        chartCtx.textAlign = "center";
-        chartCtx.fillStyle = "#91a59a";
-        chartCtx.fillText("Waiting for data...", left + chartWidth / 2, top + chartHeight / 2);
-        return;
-      }
-
-      const gradient = chartCtx.createLinearGradient(0, top, 0, top + chartHeight);
-      gradient.addColorStop(0, "rgba(148, 163, 184, 0.12)");
-      gradient.addColorStop(1, "rgba(148, 163, 184, 0)");
-
-      chartCtx.beginPath();
-      moistureHistory.forEach((point, index) => {
-        const x = left + (index / (moistureHistory.length - 1)) * chartWidth;
-        const y = top + chartHeight - (point.moisture / 100) * chartHeight;
-        if (index === 0) chartCtx.moveTo(x, y);
-        else chartCtx.lineTo(x, y);
-      });
-      chartCtx.lineTo(left + chartWidth, top + chartHeight);
-      chartCtx.lineTo(left, top + chartHeight);
-      chartCtx.closePath();
-      chartCtx.fillStyle = gradient;
-      chartCtx.fill();
-
-      for (let index = 1; index < moistureHistory.length; index++) {
-        const previous = moistureHistory[index - 1];
-        const point = moistureHistory[index];
-        const x1 = left + ((index - 1) / (moistureHistory.length - 1)) * chartWidth;
-        const y1 = top + chartHeight - (previous.moisture / 100) * chartHeight;
-        const x2 = left + (index / (moistureHistory.length - 1)) * chartWidth;
-        const y2 = top + chartHeight - (point.moisture / 100) * chartHeight;
-        const lineColor = moistureColor(point);
-        chartCtx.strokeStyle = lineColor;
-        chartCtx.lineWidth = 6;
-        chartCtx.lineCap = "round";
-        chartCtx.shadowColor = lineColor;
-        chartCtx.shadowBlur = 16;
-        chartCtx.beginPath();
-        chartCtx.moveTo(x1, y1);
-        chartCtx.lineTo(x2, y2);
-        chartCtx.stroke();
-        chartCtx.shadowBlur = 0;
-
-        chartCtx.strokeStyle = lineColor;
-        chartCtx.lineWidth = 2.5;
-        chartCtx.beginPath();
-        chartCtx.moveTo(x1, y1);
-        chartCtx.lineTo(x2, y2);
-        chartCtx.stroke();
-
-        if (point.pumpActive !== previous.pumpActive) {
-          chartCtx.fillStyle = lineColor;
-          chartCtx.beginPath();
-          chartCtx.arc(x2, y2, 4.5, 0, Math.PI * 2);
-          chartCtx.fill();
-        }
-      }
-
-      const latest = moistureHistory[moistureHistory.length - 1];
-      const latestX = left + chartWidth;
-      const latestY = top + chartHeight - (latest.moisture / 100) * chartHeight;
-      const latestColor = moistureColor(latest);
-      chartCtx.fillStyle = latestColor;
-      chartCtx.beginPath();
-      chartCtx.arc(latestX, latestY, 9, 0, Math.PI * 2);
-      chartCtx.globalAlpha = 0.22;
-      chartCtx.fill();
-      chartCtx.globalAlpha = 1;
-      chartCtx.beginPath();
-      chartCtx.arc(latestX, latestY, 4, 0, Math.PI * 2);
-      chartCtx.fill();
-
-      const chartReading = document.getElementById("chartReading");
-      chartReading.textContent = latest.moisture.toFixed(2) + "%";
-      chartReading.className = "chart-reading " + (
-        latest.pumpActive ? "chart-reading-watering" :
-        latest.moisture < 35 ? "chart-reading-dry" : "chart-reading-good"
+    function showBanner(message, tone = "info") {
+      el.bannerMessage.classList.remove(
+        "hidden",
+        "bg-emerald-50", "text-emerald-950", "border-emerald-200",
+        "bg-amber-50", "text-amber-950", "border-amber-200",
+        "bg-rose-50", "text-rose-950", "border-rose-200"
       );
-
-      chartCtx.textAlign = "left";
-      chartCtx.fillStyle = "#91a59a";
-      chartCtx.fillText(moistureHistory[0].time.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }), left, height - 10);
-      chartCtx.textAlign = "right";
-      chartCtx.fillText(latest.time.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }), width - right, height - 10);
+      if (tone === "error") {
+        el.bannerMessage.classList.add("bg-rose-50", "text-rose-950", "border-rose-200");
+      } else if (tone === "warn") {
+        el.bannerMessage.classList.add("bg-amber-50", "text-amber-950", "border-amber-200");
+      } else {
+        el.bannerMessage.classList.add("bg-emerald-50", "text-emerald-950", "border-emerald-200");
+      }
+      el.bannerText.textContent = message;
     }
 
-    function drawLeaf(x, y, angle, length, width, droop, colorMain, colorVein) {
+    el.closeBannerBtn.addEventListener("click", () => {
+      el.bannerMessage.classList.add("hidden");
+    });
+
+    function appendLog(line, type = "info") {
+      const row = document.createElement("div");
+      const timestamp = new Date().toLocaleTimeString([], { hour12: false });
+      let colorClass = "text-emerald-100";
+      if (type === "tx") colorClass = "text-sky-300";
+      else if (type === "warn") colorClass = "text-amber-300";
+      else if (type === "err") colorClass = "text-rose-300";
+      row.className = colorClass;
+      row.textContent = `[${timestamp}] ${line}`;
+      el.serialLog.appendChild(row);
+      while (el.serialLog.children.length > 120) {
+        el.serialLog.removeChild(el.serialLog.firstChild);
+      }
+      el.serialLog.scrollTop = el.serialLog.scrollHeight;
+    }
+
+    el.clearLogBtn.addEventListener("click", () => {
+      el.serialLog.innerHTML = "";
+      appendLog("Log cleared.");
+    });
+
+    // -------------------------------------------------------------------------
+    // 3. Plant Profile Rendering & T:<index> Command
+    // -------------------------------------------------------------------------
+    function getActivePlant() {
+      return PLANT_PROFILES[state.plantIndex] || PLANT_PROFILES[0];
+    }
+
+    function renderPlantCards() {
+      el.plantGrid.innerHTML = "";
+      PLANT_PROFILES.forEach((plant) => {
+        const isSelected = plant.index === state.plantIndex;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = isSelected
+          ? "text-left p-3.5 rounded-2xl border-2 border-emerald-700 bg-emerald-50/90 transition cursor-pointer shadow-xs"
+          : "text-left p-3.5 rounded-2xl border border-[#dce8d8] bg-white hover:bg-[#f7faf5] transition cursor-pointer";
+
+        btn.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold text-sm text-emerald-950">${plant.name}</span>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${
+              isSelected ? "bg-emerald-700 text-white" : "bg-emerald-100 text-emerald-800"
+            }">≥ ${plant.dryLimit}%</span>
+          </div>
+          <div class="text-xs text-emerald-900/65 mt-1">${plant.badge}</div>
+        `;
+
+        btn.addEventListener("click", () => selectPlantProfile(plant.index, true));
+        el.plantGrid.appendChild(btn);
+      });
+
+      const active = getActivePlant();
+      el.activePlantTitle.textContent = active.name;
+      el.plantCareNote.innerHTML = `<strong>${active.name} Care Tip:</strong> ${active.tip}`;
+    }
+
+    async function selectPlantProfile(index, sendToHardware = true) {
+      if (index < 0 || index >= PLANT_PROFILES.length) return;
+      state.plantIndex = index;
+      // Reset local simulation lock when switching plant profile
+      state.simSessionLocked = false;
+      state.simInBurst = false;
+      state.simInSoak = false;
+      state.simIsFirstBurst = true;
+
+      renderPlantCards();
+      renderTelemetryUI();
+
+      if (sendToHardware) {
+        const cmd = `T:${index}`;
+        el.lastCmdSentText.textContent = `Last cmd: ${cmd}`;
+        await sendSerialCommand(cmd);
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 4. Telemetry Parsing & UI Rendering
+    // -------------------------------------------------------------------------
+    function parseTelemetryLine(rawLine) {
+      const clean = rawLine.trim();
+      if (!clean.includes("M:") || !clean.includes(",R:")) return false;
+
+      // Expected format: M:42,V:5.00,P:0,C:0,T:0,R:450,F:0
+      const parts = clean.split(",");
+      const mapObj = {};
+      for (const part of parts) {
+        const idx = part.indexOf(":");
+        if (idx > 0) {
+          const key = part.slice(0, idx).trim();
+          const val = part.slice(idx + 1).trim();
+          mapObj[key] = val;
+        }
+      }
+
+      if (mapObj.M !== undefined) {
+        const mVal = Number(mapObj.M);
+        if (!Number.isNaN(mVal)) state.moisture = Math.max(0, Math.min(100, Math.round(mVal)));
+      }
+      if (mapObj.V !== undefined && mapObj.V.length > 0) {
+        state.voltage = mapObj.V;
+      }
+      if (mapObj.P !== undefined) {
+        state.pumpOn = Number(mapObj.P) === 1;
+      }
+      if (mapObj.C !== undefined) {
+        state.cycleCode = Number(mapObj.C) || 0;
+      }
+      if (mapObj.T !== undefined) {
+        const tVal = Number(mapObj.T);
+        if (!Number.isNaN(tVal) && tVal >= 0 && tVal < PLANT_PROFILES.length && tVal !== state.plantIndex) {
+          state.plantIndex = tVal;
+          renderPlantCards();
+        }
+      }
+      if (mapObj.R !== undefined) {
+        const rVal = Number(mapObj.R);
+        if (!Number.isNaN(rVal)) state.rawAdc = Math.round(rVal);
+      }
+      if (mapObj.F !== undefined) {
+        state.fault = Number(mapObj.F) === 1 ? 1 : 0;
+      }
+
+      state.lastSerialPacketAt = Date.now();
+      renderTelemetryUI();
+      return true;
+    }
+
+    function getCycleLabel() {
+      if (state.fault === 1) return { text: "FAULT · SENSOR ERR", cls: "bg-rose-100 text-rose-800 border-rose-200" };
+      if (state.pumpOn && state.cycleCode === 1) return { text: "WATERING · 10s BURST", cls: "bg-sky-100 text-sky-900 border-sky-200" };
+      if (state.pumpOn) return { text: "WATERING · 7s PULSE", cls: "bg-sky-100 text-sky-900 border-sky-200" };
+      if (state.cycleCode === 4) return { text: "SOAKING · 3s BREAK", cls: "bg-amber-100 text-amber-900 border-amber-200" };
+      return { text: "READY · STABLE", cls: "bg-emerald-100 text-emerald-800 border-emerald-200" };
+    }
+
+    function renderTelemetryUI() {
+      const active = getActivePlant();
+      el.moistureValue.textContent = `${state.moisture}%`;
+      el.moistureBar.style.width = `${state.moisture}%`;
+      el.thresholdMarker.style.left = `${active.dryLimit}%`;
+      el.thresholdLabel.textContent = `Dry Limit: ${active.dryLimit}%`;
+
+      if (state.moisture < active.dryLimit) {
+        el.moistureDeltaText.textContent = `Below ${active.dryLimit}% limit (needs water)`;
+        el.moistureDeltaText.className = "text-sm font-semibold text-amber-700";
+      } else {
+        el.moistureDeltaText.textContent = `Target ≥ ${active.dryLimit}% (healthy)`;
+        el.moistureDeltaText.className = "text-sm font-medium text-emerald-700";
+      }
+
+      el.pumpStateText.textContent = state.pumpOn ? "ON (ACTIVE LOW)" : "OFF (HIGH)";
+      el.pumpStateText.className = state.pumpOn
+        ? "text-base font-bold text-sky-700 mt-1"
+        : "text-base font-bold text-emerald-950 mt-1";
+      el.wateringIllustration.classList.toggle("is-pumping", state.pumpOn && state.fault !== 1);
+      el.wateringIllustration.classList.toggle("has-fault", state.fault === 1);
+      el.illustrationCaption.textContent = state.fault === 1
+        ? "Sensor fault · pump locked out"
+        : state.pumpOn
+          ? "Water flowing to roots"
+          : state.cycleCode === 4
+            ? "Soak pause · pump resting"
+            : "Pump idle · roots resting";
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        drawPlantSceneFrame(performance.now(), false);
+      }
+
+      el.rawAdcText.textContent = String(state.rawAdc);
+      el.voltageText.textContent = `${state.voltage} V`;
+
+      if (state.fault === 1) {
+        el.faultText.textContent = "FAULT";
+        el.faultText.className = "text-base font-bold text-rose-700 mt-1";
+      } else {
+        el.faultText.textContent = "NORMAL";
+        el.faultText.className = "text-base font-bold text-emerald-700 mt-1";
+      }
+
+      const badge = getCycleLabel();
+      el.cycleStatePill.textContent = badge.text;
+      el.cycleStatePill.className = `px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-wide border ${badge.cls}`;
+    }
+
+    function drawSceneLeaf(x, y, angle, length, width, droop, color, veinColor) {
+      const ctx = plantSceneContext;
       ctx.save();
       ctx.translate(x, y);
-      ctx.rotate(angle + droop);
-
-      ctx.fillStyle = colorMain;
+      ctx.rotate(angle + droop * 0.12);
+      ctx.fillStyle = color;
       ctx.beginPath();
       ctx.moveTo(0, 0);
       ctx.bezierCurveTo(length * 0.35, -width, length * 0.8, -width * 0.6, length, droop * 18);
       ctx.bezierCurveTo(length * 0.75, width * 0.7, length * 0.3, width * 0.8, 0, 0);
       ctx.fill();
-
-      ctx.strokeStyle = colorVein;
-      ctx.lineWidth = 1.4;
+      ctx.strokeStyle = veinColor;
+      ctx.lineWidth = 1.3;
       ctx.beginPath();
       ctx.moveTo(2, 0);
       ctx.quadraticCurveTo(length * 0.5, droop * 6, length * 0.88, droop * 15);
       ctx.stroke();
-
       ctx.restore();
     }
 
-    function drawRealisticPlant(cx, baseY, h) {
-      const droop = lerp(0.45, -0.05, h);
-      const r = Math.round(lerp(185, 22, h));
-      const g = Math.round(lerp(145, 163, h));
-      const b = Math.round(lerp(68, 74, h));
-      const leafColor = `rgb(${r}, ${g}, ${b})`;
-      const darkLeaf = `rgb(${Math.round(r*0.82)}, ${Math.round(g*0.85)}, ${Math.round(b*0.82)})`;
-      const veinColor = `rgba(255, 255, 255, 0.35)`;
+    function drawPlantSceneFrame(now, animateMotion) {
+      const canvas = el.plantScene;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
 
-      ctx.fillStyle = "rgba(15, 23, 42, 0.07)";
+      const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+      const pixelWidth = Math.round(rect.width * pixelRatio);
+      const pixelHeight = Math.round(rect.height * pixelRatio);
+      if (canvas.width !== pixelWidth) canvas.width = pixelWidth;
+      if (canvas.height !== pixelHeight) canvas.height = pixelHeight;
+
+      const ctx = plantSceneContext;
+      ctx.setTransform(canvas.width / 740, 0, 0, canvas.height / 240, 0, 0);
+      ctx.clearRect(0, 0, 740, 240);
+
+      const plant = getActivePlant();
+      const targetHealth = state.fault === 1
+        ? 0.08
+        : Math.max(0.08, Math.min(1, (state.moisture - plant.dryLimit + 15) / 45));
+      const elapsed = plantSceneLastFrame ? Math.min((now - plantSceneLastFrame) / 1000, 0.1) : 0;
+      plantSceneLastFrame = now;
+      plantSceneHealth += (targetHealth - plantSceneHealth) * (animateMotion ? 0.06 : 1);
+
+      const centerX = 370;
+      const baseY = 214;
+      const droop = 0.45 + (-0.05 - 0.45) * plantSceneHealth;
+      const red = Math.round(185 + (22 - 185) * plantSceneHealth);
+      const green = Math.round(145 + (163 - 145) * plantSceneHealth);
+      const blue = Math.round(68 + (74 - 68) * plantSceneHealth);
+      const leafColor = `rgb(${red}, ${green}, ${blue})`;
+      const darkLeaf = `rgb(${Math.round(red * 0.82)}, ${Math.round(green * 0.85)}, ${Math.round(blue * 0.82)})`;
+
+      ctx.fillStyle = "rgba(0, 0, 0, 0.24)";
       ctx.beginPath();
-      ctx.ellipse(cx, baseY + 2, 54, 8, 0, 0, Math.PI * 2);
+      ctx.ellipse(centerX, baseY + 2, 54, 8, 0, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.strokeStyle = darkLeaf;
       ctx.lineWidth = 5;
       ctx.lineCap = "round";
       ctx.beginPath();
-      ctx.moveTo(cx, baseY - 62);
-      ctx.quadraticCurveTo(cx - 3, baseY - 95, cx + lerp(8, 0, h), baseY - lerp(115, 132, h));
+      ctx.moveTo(centerX, baseY - 62);
+      ctx.quadraticCurveTo(centerX - 3, baseY - 96, centerX, baseY - 130);
       ctx.stroke();
 
-      drawLeaf(cx - 2, baseY - 82, -2.5, 48, 17, -droop, darkLeaf, veinColor);
-      drawLeaf(cx + 2, baseY - 88, -0.55, 50, 17, droop, darkLeaf, veinColor);
+      const sway = animateMotion ? Math.sin(now / 1700) * 0.025 : 0;
+      const veinColor = "rgba(255, 255, 255, 0.35)";
+      drawSceneLeaf(centerX - 2, baseY - 82, -2.5 + sway, 48, 17, -droop, darkLeaf, veinColor);
+      drawSceneLeaf(centerX + 2, baseY - 88, -0.55 + sway, 50, 17, droop, darkLeaf, veinColor);
+      drawSceneLeaf(centerX - 1, baseY - 102, -2.75 + sway, 54, 19, -droop * 1.1, leafColor, veinColor);
+      drawSceneLeaf(centerX + 1, baseY - 108, -0.35 + sway, 55, 19, droop * 1.1, leafColor, veinColor);
+      drawSceneLeaf(centerX, baseY - 114, -1.55, 44, 15, droop * 0.6, leafColor, veinColor);
 
-      drawLeaf(cx - 1, baseY - 102, -2.75, 54, 19, -droop * 1.1, leafColor, veinColor);
-      drawLeaf(cx + 1, baseY - 108, -0.35, 55, 19, droop * 1.1, leafColor, veinColor);
-      drawLeaf(cx, baseY - lerp(114, 130, h), -1.55, 44, 15, droop * 0.6, leafColor, veinColor);
-
-      ctx.fillStyle = h > 0.4 ? "#3e2723" : "#78553a";
+      ctx.fillStyle = plantSceneHealth > 0.4 ? "#3e2723" : "#78553a";
       ctx.beginPath();
-      ctx.ellipse(cx, baseY - 62, 42, 7, 0, 0, Math.PI * 2);
+      ctx.ellipse(centerX, baseY - 62, 42, 7, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      const potGrad = ctx.createLinearGradient(cx - 46, 0, cx + 46, 0);
-      potGrad.addColorStop(0, "#c2623c");
-      potGrad.addColorStop(0.35, "#dc764c");
-      potGrad.addColorStop(1, "#9a4726");
-      ctx.fillStyle = potGrad;
+      const potGradient = ctx.createLinearGradient(centerX - 46, 0, centerX + 46, 0);
+      potGradient.addColorStop(0, "#c2623c");
+      potGradient.addColorStop(0.35, "#dc764c");
+      potGradient.addColorStop(1, "#9a4726");
+      ctx.fillStyle = potGradient;
       ctx.beginPath();
-      ctx.moveTo(cx - 42, baseY - 52);
-      ctx.lineTo(cx + 42, baseY - 52);
-      ctx.lineTo(cx + 31, baseY);
-      ctx.lineTo(cx - 31, baseY);
+      ctx.moveTo(centerX - 42, baseY - 52);
+      ctx.lineTo(centerX + 42, baseY - 52);
+      ctx.lineTo(centerX + 31, baseY);
+      ctx.lineTo(centerX - 31, baseY);
       ctx.closePath();
       ctx.fill();
 
-      const rimGrad = ctx.createLinearGradient(cx - 48, 0, cx + 48, 0);
-      rimGrad.addColorStop(0, "#cf6c44");
-      rimGrad.addColorStop(0.35, "#e58258");
-      rimGrad.addColorStop(1, "#a64e2b");
-      ctx.fillStyle = rimGrad;
+      const rimGradient = ctx.createLinearGradient(centerX - 48, 0, centerX + 48, 0);
+      rimGradient.addColorStop(0, "#cf6c44");
+      rimGradient.addColorStop(0.35, "#e58258");
+      rimGradient.addColorStop(1, "#a64e2b");
+      ctx.fillStyle = rimGradient;
       ctx.beginPath();
-      ctx.roundRect(cx - 47, baseY - 64, 94, 14, 4);
+      ctx.roundRect(centerX - 47, baseY - 64, 94, 14, 4);
       ctx.fill();
-    }
 
-    function drawNozzleAndSpray(targetX, targetY) {
       ctx.strokeStyle = "#65786d";
       ctx.lineWidth = 6;
       ctx.lineCap = "round";
       ctx.beginPath();
-      ctx.moveTo(80, 35);
-      ctx.quadraticCurveTo(150, 35, 185, 62);
+      ctx.moveTo(62, 58);
+      ctx.quadraticCurveTo(132, 28, 185, 62);
       ctx.stroke();
+
+      ctx.fillStyle = "#19382b";
+      ctx.strokeStyle = "#4f8d68";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(24, 45, 40, 35, 7);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#102219";
+      ctx.beginPath();
+      ctx.arc(44, 62, 8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = state.pumpOn ? "#7dd3fc" : "#71b88a";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      const pumpRotation = animateMotion ? now / 300 : 0;
+      ctx.arc(44, 62, 5, pumpRotation, pumpRotation + Math.PI * 1.5);
+      ctx.stroke();
+      ctx.fillStyle = "#9aad9f";
+      ctx.font = "700 8px Inter, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("PUMP", 44, 94);
 
       ctx.save();
       ctx.translate(185, 62);
@@ -844,148 +1063,469 @@
       ctx.fill();
       ctx.restore();
 
-      if (pumpActive) {
-        for (let i = 0; i < 4; i++) {
-          droplets.push({
+      if (state.pumpOn && state.fault !== 1 && animateMotion && now - plantSceneLastDrop > 90) {
+        plantSceneLastDrop = now;
+        for (let i = 0; i < 3; i++) {
+          plantSceneDroplets.push({
             x: 198,
             y: 68,
-            vx: 3.8 + Math.random() * 2.2,
+            vx: 3.8 + Math.random() * 1.5,
             vy: 1.2 + (Math.random() - 0.5) * 1.4,
-            r: 1.8 + Math.random() * 1.8,
+            radius: 1.8 + Math.random() * 1.8,
             alpha: 0.9
           });
         }
       }
 
-      for (let i = droplets.length - 1; i >= 0; i--) {
-        let d = droplets[i];
-        d.x += d.vx;
-        d.y += d.vy;
-        d.vy += 0.08;
-        d.alpha -= 0.022;
+      if (!animateMotion && state.pumpOn && state.fault !== 1) {
+        ctx.fillStyle = "rgba(56, 189, 248, 0.8)";
+        [0, 1, 2].forEach((drop) => {
+          ctx.beginPath();
+          ctx.ellipse(218 + drop * 7, 84 + drop * 5, 2, 3, 0.3, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
 
-        ctx.fillStyle = `rgba(56, 189, 248, ${d.alpha})`;
+      for (let i = plantSceneDroplets.length - 1; i >= 0; i--) {
+        const drop = plantSceneDroplets[i];
+        drop.x += drop.vx * Math.max(elapsed * 60, 0.3);
+        drop.y += drop.vy * Math.max(elapsed * 60, 0.3);
+        drop.vy += 0.08;
+        drop.alpha -= 0.022;
+        ctx.fillStyle = `rgba(56, 189, 248, ${Math.max(0, drop.alpha)})`;
         ctx.beginPath();
-        ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+        ctx.arc(drop.x, drop.y, drop.radius, 0, Math.PI * 2);
         ctx.fill();
-
-        if (d.alpha <= 0 || d.y > targetY) {
-          droplets.splice(i, 1);
-        }
-      }
-    }
-
-    function simulateDemo(now) {
-      const elapsedSeconds = Math.min((now - lastDemoTick) / 1000, 0.1);
-      lastDemoTick = now;
-      simTimer++;
-
-      if (cycleState === 1 || cycleState === 2) {
-        moisture = Math.min(100, moisture + 0.3 * elapsedSeconds);
-        voltage = 4.85;
-        const burstDuration = cycleState === 1 ? 10000 : 7000;
-
-        if (moisture >= 40) {
-          pumpActive = false;
-          cycleState = 0;
-          demoFirstCycle = false;
-          addLog("Demo: Target reached — pump stopped.");
-        } else if (now - demoPhaseStart >= burstDuration) {
-          pumpActive = false;
-          cycleState = 4;
-          demoPhaseStart = now;
-          demoFirstCycle = false;
-          addLog("Demo: Water burst complete — starting 3-second wait / soak.");
-        }
-      } else if (cycleState === 3 || cycleState === 4) {
-        moisture = Math.max(0, moisture - 0.05 * elapsedSeconds);
-        voltage = 5.00;
-        if (now - demoPhaseStart >= 3000) {
-          cycleState = 0;
-          addLog("Demo: Soak complete — checking moisture again.");
-        }
-      } else {
-        pumpActive = false;
-        moisture = Math.max(24, moisture - 0.2 * elapsedSeconds);
-        voltage = 5.00;
-
-        if (moisture < 35) {
-          cycleState = demoFirstCycle ? 1 : 2;
-          pumpActive = true;
-          demoPhaseStart = now;
-          addLog(cycleState === 1
-            ? "Demo: Starting first 10-second watering cycle."
-            : "Demo: Starting pulsed 7-second watering burst.");
+        if (drop.alpha <= 0 || drop.x > centerX + 5 || drop.y > baseY - 58) {
+          plantSceneDroplets.splice(i, 1);
         }
       }
 
-      if (simTimer % 12 === 0) updateUI();
-    }
-
-    function animate() {
-      if (isSimulating) simulateDemo(Date.now());
-
-      const targetHealth = moisture < 35 ? 0.08 : 1.0;
-      healthFactor = lerp(healthFactor, targetHealth, 0.04);
-
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      ctx.strokeStyle = "rgba(148, 163, 184, 0.22)";
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.2)";
       ctx.lineWidth = 1.5;
       ctx.beginPath();
       ctx.moveTo(60, 214);
       ctx.lineTo(680, 214);
       ctx.stroke();
-
-      drawRealisticPlant(370, 214, healthFactor);
-      drawNozzleAndSpray(370, 155);
-
-      requestAnimationFrame(animate);
     }
 
-    updateUI();
-    recordMoisture();
-    setInterval(() => {
-      if (isSimulating) recordMoisture();
-    }, 1000);
+    function animatePlantScene(now) {
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      drawPlantSceneFrame(now, !reduceMotion);
+      if (!reduceMotion) requestAnimationFrame(animatePlantScene);
+    }
 
-    document.getElementById("clearLogBtn").addEventListener("click", () => {
-      moistureHistory.length = 0;
-      recordMoisture();
-      addLog("Moisture data log cleared.");
+    // -------------------------------------------------------------------------
+    // 5. Web Serial API Connection (9600 Baud)
+    // -------------------------------------------------------------------------
+    function updateConnectionBadge() {
+      if (state.isConnected) {
+        el.statusBadge.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-900 border border-emerald-300";
+        el.statusDot.className = "w-2 h-2 rounded-full bg-emerald-600";
+        el.statusText.textContent = "Arduino Connected · 9600";
+        el.connectBtn.disabled = true;
+        el.disconnectBtn.disabled = false;
+      } else {
+        el.statusBadge.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-900 border border-amber-200";
+        el.statusDot.className = "w-2 h-2 rounded-full bg-amber-500";
+        el.statusText.textContent = "Demo Mode (Simulated)";
+        el.connectBtn.disabled = false;
+        el.disconnectBtn.disabled = true;
+      }
+    }
+
+    async function sendSerialCommand(cmdLine) {
+      const formatted = cmdLine.endsWith("\n") ? cmdLine : `${cmdLine}\n`;
+      if (!state.isConnected || !state.serialPort || !state.serialPort.writable) {
+        appendLog(`[Simulated TX] ${cmdLine}`, "tx");
+        return false;
+      }
+
+      try {
+        const writer = state.serialPort.writable.getWriter();
+        const encoder = new TextEncoder();
+        await writer.write(encoder.encode(formatted));
+        writer.releaseLock();
+        appendLog(`[TX] ${cmdLine}`, "tx");
+        return true;
+      } catch (err) {
+        appendLog(`[TX Error] ${err.message}`, "err");
+        showBanner(`Serial write error: ${err.message}`, "error");
+        return false;
+      }
+    }
+
+    async function readSerialLoop(port) {
+      const textDecoder = new TextDecoderStream();
+      const readableStreamClosed = port.readable.pipeTo(textDecoder.writable).catch(() => {});
+      const reader = textDecoder.readable.getReader();
+      state.serialReader = reader;
+      state.readLoopActive = true;
+      let lineBuffer = "";
+
+      try {
+        while (state.readLoopActive) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          if (value) {
+            lineBuffer += value;
+            const lines = lineBuffer.split(/\r?\n/);
+            lineBuffer = lines.pop() || "";
+            for (const line of lines) {
+              const trimmed = line.trim();
+              if (!trimmed) continue;
+              const parsed = parseTelemetryLine(trimmed);
+              appendLog(trimmed, parsed ? "info" : "warn");
+            }
+          }
+        }
+      } catch (err) {
+        if (state.readLoopActive) {
+          appendLog(`[RX Error] ${err.message}`, "err");
+        }
+      } finally {
+        try { reader.releaseLock(); } catch (_) {}
+        await readableStreamClosed;
+      }
+    }
+
+    async function connectArduino() {
+      if (!("serial" in navigator)) {
+        showBanner("Web Serial API is not supported in this browser. Use Chrome/Edge or test with the built-in soil simulator.", "warn");
+        return;
+      }
+
+      try {
+        const port = await navigator.serial.requestPort();
+        await port.open({ baudRate: 9600 });
+        state.serialPort = port;
+        state.isConnected = true;
+        updateConnectionBadge();
+        showBanner("Connected to Arduino Uno at 9600 baud.", "info");
+        appendLog("Connected to Web Serial port at 9600 baud.");
+
+        // Sync current plant index on connect
+        await sendSerialCommand(`T:${state.plantIndex}`);
+        readSerialLoop(port);
+      } catch (err) {
+        if (err.name !== "NotFoundError") {
+          showBanner(`Could not connect serial port: ${err.message}`, "error");
+          appendLog(`[Connect Failed] ${err.message}`, "err");
+        }
+      }
+    }
+
+    async function disconnectArduino() {
+      state.readLoopActive = false;
+      try {
+        if (state.serialReader) {
+          await state.serialReader.cancel().catch(() => {});
+          state.serialReader = null;
+        }
+        if (state.serialPort) {
+          await state.serialPort.close().catch(() => {});
+          state.serialPort = null;
+        }
+      } catch (err) {
+        appendLog(`[Disconnect Note] ${err.message}`, "warn");
+      }
+      state.isConnected = false;
+      updateConnectionBadge();
+      appendLog("Disconnected from Arduino serial port.");
+      showBanner("Disconnected. Switched back to simulated soil mode.", "info");
+    }
+
+    el.connectBtn.addEventListener("click", connectArduino);
+    el.disconnectBtn.addEventListener("click", disconnectArduino);
+    el.demoModeBtn.addEventListener("click", () => {
+      el.simPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
     });
 
-    document.getElementById("exportLogBtn").addEventListener("click", () => {
-      if (!moistureHistory.length) return;
-      const rows = ["timestamp,moisture_percent,pump_voltage,pump_active,cycle_state"];
-      const cycleNames = ["standby", "first_10s", "pulsed_7s", "legacy_soak", "wait_soak"];
-      moistureHistory.forEach(point => {
-        rows.push([
-          point.time.toISOString(),
-          point.moisture.toFixed(2),
-          point.voltage.toFixed(2),
-          point.pumpActive ? "1" : "0",
-          cycleNames[point.cycleState] || "unknown"
-        ].join(","));
-      });
-      const blob = new Blob([rows.join("\n")], { type: "text/csv;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = "plant-moisture-log.csv";
-      link.click();
-      URL.revokeObjectURL(url);
-      addLog("Moisture data exported as CSV.");
+    // -------------------------------------------------------------------------
+    // 6. Simulated Sensor & Pulse-Soak Engine (When Disconnected)
+    // -------------------------------------------------------------------------
+    el.simMoistureSlider.addEventListener("input", (e) => {
+      const val = Number(e.target.value);
+      state.simMoisture = val;
+      el.simMoistureReadout.textContent = `${val}%`;
+      if (!state.isConnected) {
+        state.moisture = val;
+        // Map 0..100% inversely to calibrated 712 (dry) .. 130 (wet)
+        state.rawAdc = Math.round(712 - (val / 100) * (712 - 130));
+        renderTelemetryUI();
+      }
+    });
+
+    el.triggerDryTestBtn.addEventListener("click", () => {
+      state.simMoisture = 10;
+      el.simMoistureSlider.value = "10";
+      el.simMoistureReadout.textContent = "10%";
+      state.simSessionLocked = false;
+      state.simInBurst = false;
+      state.simInSoak = false;
+      state.simIsFirstBurst = true;
+      if (!state.isConnected) {
+        state.moisture = 10;
+        state.rawAdc = Math.round(712 - 0.1 * (712 - 130));
+        renderTelemetryUI();
+      }
     });
 
     setInterval(() => {
-      document.getElementById('clockText').textContent = new Date().toLocaleTimeString([], {
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit'
+      if (state.isConnected) return;
+      const now = Date.now();
+      const active = getActivePlant();
+      const limit = active.dryLimit;
+
+      // Reset cycle if moisture recovers above threshold + 5%
+      if (state.simMoisture >= limit + 5) {
+        state.simInBurst = false;
+        state.simInSoak = false;
+        state.simIsFirstBurst = true;
+        state.simSessionLocked = false;
+      }
+
+      if (state.simInBurst) {
+        const burstMs = state.simIsFirstBurst ? 10000 : 7000;
+        if (now - state.simPhaseStart >= burstMs) {
+          state.simInBurst = false;
+          state.simInSoak = true;
+          state.simIsFirstBurst = false;
+          state.simPhaseStart = now;
+        } else {
+          // Gentle rise during watering burst
+          state.simMoisture = Math.min(100, Number((state.simMoisture + 0.65).toFixed(1)));
+        }
+      } else if (state.simInSoak) {
+        if (now - state.simPhaseStart >= 3000) {
+          state.simInSoak = false;
+          if (state.simMoisture < limit) {
+            state.simInBurst = true;
+            state.simPhaseStart = now;
+          }
+        }
+      } else if (state.simMoisture < limit) {
+        state.simInBurst = true;
+        state.simIsFirstBurst = true;
+        state.simPhaseStart = now;
+        state.simSessionStart = now;
+      }
+
+      const roundedM = Math.round(state.simMoisture);
+      state.moisture = roundedM;
+      el.simMoistureSlider.value = String(roundedM);
+      el.simMoistureReadout.textContent = `${roundedM}%`;
+      state.rawAdc = Math.round(712 - (roundedM / 100) * (712 - 130));
+      state.pumpOn = state.simInBurst;
+      state.voltage = state.pumpOn ? "4.85" : "5.00";
+      state.cycleCode = state.pumpOn ? (state.simIsFirstBurst ? 1 : 2) : (state.simInSoak ? 4 : 0);
+      state.fault = 0;
+
+      renderTelemetryUI();
+    }, 500);
+
+    // -------------------------------------------------------------------------
+    // 7. General AI Assistant (Chrome Prompt API)
+    // -------------------------------------------------------------------------
+    const AI_SYSTEM_PROMPT =
+      "You are SproutIQ, a helpful general-purpose AI assistant. Answer the user's actual question directly, whether it is about stories, school, science, writing, or plants. If the user provides a story or passage and asks for a summary, summarize only the supplied text, preserve its important events and ending, and do not invent details. Do not force unrelated plant advice into answers. Dashboard plant readings are optional context: use them only when relevant to the question. Be clear and helpful, and keep each answer under 300 words.";
+    let promptSession = null;
+    let promptApiAvailable = false;
+    let promptAvailability = "checking";
+
+    async function initPromptApi() {
+      try {
+        if ("LanguageModel" in window && typeof window.LanguageModel?.create === "function") {
+          promptAvailability = await window.LanguageModel.availability();
+          if (promptAvailability === "unavailable") {
+            el.aiEngineStatus.textContent = "Chrome’s on-device AI is unavailable. Update Chrome and check chrome://on-device-internals.";
+            return;
+          }
+
+          if (promptAvailability === "available") {
+            promptSession = await window.LanguageModel.create({ systemPrompt: AI_SYSTEM_PROMPT });
+            promptApiAvailable = true;
+            el.aiEngineStatus.textContent = "Chrome on-device AI ready · Ask about anything or paste text to summarize";
+          } else {
+            el.aiEngineStatus.textContent = "Chrome AI needs to download its model. Ask a question to start setup.";
+          }
+          return;
+        }
+        promptAvailability = "unavailable";
+        el.aiEngineStatus.textContent = "Chrome’s built-in AI is not available in this browser. Use a supported Chrome version.";
+      } catch (err) {
+        promptApiAvailable = false;
+        el.aiEngineStatus.textContent = `Chrome AI setup failed: ${err.message}`;
+        appendLog(`[Chrome AI unavailable] ${err.message}`, "warn");
+      }
+    }
+
+    async function getPromptSessionFromUserAction() {
+      if (promptSession && promptApiAvailable) return promptSession;
+      if (!("LanguageModel" in window) || typeof window.LanguageModel?.create !== "function") {
+        throw new Error("Chrome’s built-in AI is not available in this browser. Use a supported Chrome version.");
+      }
+      if (promptAvailability === "unavailable") {
+        throw new Error("Chrome’s on-device AI is unavailable. Update Chrome and check chrome://on-device-internals.");
+      }
+
+      el.aiEngineStatus.textContent = "Preparing Chrome’s on-device model…";
+      promptSession = await window.LanguageModel.create({ systemPrompt: AI_SYSTEM_PROMPT });
+      promptApiAvailable = true;
+      el.aiEngineStatus.textContent = "Chrome on-device AI ready · Ask about anything or paste text to summarize";
+      return promptSession;
+    }
+
+    function countWords(text) {
+      const cleaned = (text || "").trim();
+      if (!cleaned) return 0;
+      return cleaned.split(/\s+/).length;
+    }
+
+    function limitToMaxWords(text, maxWords = 300) {
+      const cleaned = (text || "").replace(/\s+/g, " ").trim();
+      if (!cleaned) return "";
+      const words = cleaned.split(" ");
+      if (words.length <= maxWords) return cleaned;
+      return `${words.slice(0, maxWords).join(" ")}...`;
+    }
+
+    function makeConciseOledText(text, fallbackText) {
+      const cleaned = (text || "")
+        .replace(/\s+/g, " ")
+        .replace(/[^\x20-\x7E]/g, "")
+        .trim();
+      if (!cleaned) return fallbackText.slice(0, 56);
+      return cleaned.length <= 56 ? cleaned : `${cleaned.slice(0, 53).trim()}...`;
+    }
+
+    async function askPlantAI(questionText) {
+      const trimmed = questionText.trim();
+      if (!trimmed) return;
+
+      appendChatBubble("user", trimmed);
+      el.askBtn.disabled = true;
+      el.askBtn.querySelector("span").textContent = "Thinking...";
+      const active = getActivePlant();
+      let oledLine = state.latestOledAdvice;
+
+      try {
+        const session = await getPromptSessionFromUserAction();
+
+        const contextPrompt = [
+          `Optional dashboard context (use only if relevant): active plant ${active.name}; dry threshold ${active.dryLimit}%; moisture ${state.moisture}%; pump ${state.pumpOn ? "on" : "off"}.`,
+          `User request: ${trimmed}`
+        ].join("\n\n");
+        const modelReply = await session.prompt(contextPrompt);
+        if (!modelReply || !modelReply.trim()) {
+          throw new Error("Chrome AI returned an empty answer. Please try again.");
+        }
+
+        const finalAnswer = limitToMaxWords(modelReply.trim(), 300);
+        oledLine = makeConciseOledText(finalAnswer, state.latestOledAdvice);
+        state.latestOledAdvice = oledLine;
+        el.oledPreviewText.textContent = oledLine;
+        appendChatBubble("ai", finalAnswer, oledLine);
+
+        if (el.autoSendOledToggle.checked) {
+          const cmd = `AI:${oledLine}`;
+          el.lastCmdSentText.textContent = `Last cmd: ${cmd}`;
+          await sendSerialCommand(cmd);
+        }
+      } catch (err) {
+        appendLog(`[AI request failed] ${err.message}`, "warn");
+        appendChatBubble("ai", err.message, "", false);
+      } finally {
+        el.askBtn.disabled = false;
+        el.askBtn.innerHTML = `
+          <span>Ask SproutIQ</span>
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m22 2-7 20-4-9-9-4Z" />
+            <path d="M22 2 11 13" />
+          </svg>
+        `;
+      }
+    }
+
+    function appendChatBubble(role, text, oledSnippet = "", allowOled = true) {
+      const wrap = document.createElement("div");
+      if (role === "user") {
+        wrap.className = "rounded-2xl bg-emerald-700 text-white p-3.5 text-sm ml-6";
+        wrap.innerHTML = `<div class="text-[11px] font-semibold uppercase tracking-wider text-emerald-100 mb-1">You</div><p class="leading-relaxed">${escapeHtml(text)}</p>`;
+      } else {
+        const cappedText = limitToMaxWords(text, 300);
+        const wordsUsed = countWords(cappedText);
+        wrap.className = "rounded-2xl bg-[#f4f9f2] border border-emerald-200/90 text-emerald-950 p-3.5 text-sm mr-4";
+        wrap.innerHTML = `
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold text-emerald-800">SproutIQ AI</span>
+              <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">${wordsUsed} words</span>
+            </div>
+            ${allowOled ? `<button type="button" class="send-this-oled text-[11px] font-semibold text-emerald-700 hover:text-emerald-950 underline cursor-pointer">Send to OLED</button>` : ""}
+          </div>
+          <p class="leading-relaxed">${escapeHtml(cappedText)}</p>
+        `;
+        const sendBtn = wrap.querySelector(".send-this-oled");
+        if (sendBtn) {
+          sendBtn.addEventListener("click", async () => {
+            const line = oledSnippet || makeConciseOledText(cappedText, state.latestOledAdvice);
+            state.latestOledAdvice = line;
+            el.oledPreviewText.textContent = line;
+            const cmd = `AI:${line}`;
+            el.lastCmdSentText.textContent = `Last cmd: ${cmd}`;
+            await sendSerialCommand(cmd);
+          });
+        }
+      }
+      el.chatFeed.appendChild(wrap);
+      el.chatFeed.scrollTop = el.chatFeed.scrollHeight;
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    el.sendLatestOledBtn.addEventListener("click", async () => {
+      const cmd = `AI:${state.latestOledAdvice}`;
+      el.lastCmdSentText.textContent = `Last cmd: ${cmd}`;
+      await sendSerialCommand(cmd);
+    });
+
+    el.questionForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const q = el.questionInput.value;
+      if (!q.trim()) return;
+      el.questionInput.value = "";
+      askPlantAI(q);
+    });
+
+    el.questionInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        el.questionForm.dispatchEvent(new Event("submit"));
+      }
+    });
+
+    document.querySelectorAll(".quick-q").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        const q = chip.getAttribute("data-q");
+        if (q) askPlantAI(q);
       });
-    }, 1000);
-    animate();
+    });
+
+    // -------------------------------------------------------------------------
+    // 8. Initialization
+    // -------------------------------------------------------------------------
+    renderPlantCards();
+    renderTelemetryUI();
+    updateConnectionBadge();
+    animatePlantScene(performance.now());
+    initPromptApi();
   </script>
 </body>
 </html>
